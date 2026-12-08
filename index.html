@@ -1,0 +1,2406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>What's Being Built — whatsbeingbuiltapp.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/hatch-maps.css">
+<style>
+:root{
+  --ink:#182420; --ink2:#24322B;
+  --text:#22302A; --muted:#5A6B61; --muted2:#84938A;
+  --surface:#FFFFFF; --surface-soft:#F6F8F6; --surface-tint:#EEF3EE;
+  --line:#E2E8E2; --line2:#CFD9D0;
+  --orange:#E85D12; --orange-dark:#BC4708; --orange2:#C24E0E; --orange-soft:#FFF0E6;
+  --green:#177245; --sky:#175E9E; --amber:#8A5A00; --violet:#5B3FA8; --teal:#0F766E;
+  --radius:20px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#E9EFE9;color:var(--text);font-family:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,textarea,select{font:inherit}
+button,[role="button"]{min-height:44px}
+img{max-width:100%}
+
+/* Rotating scenery background — publicly licensed photos via Unsplash, stored locally */
+.scenery{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#C9D8C6}
+.scenery-slide{position:absolute;inset:0;background-size:cover;background-position:center 38%;opacity:0;transform:scale(1.04);transition:opacity 1.8s ease}
+.scenery-slide.active{opacity:1}
+.scenery-veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,.72) 300px,rgba(255,255,255,.90) 640px,rgba(247,249,247,.96) 100%)}
+@media(prefers-reduced-motion:reduce){.scenery-slide{transition:none}}
+
+/* Header — white, clean, hamburger top-left */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.menu-btn{width:44px;height:44px;flex:0 0 auto;border:1px solid var(--line2);background:#fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0}
+.menu-btn span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
+.menu-btn:hover{border-color:var(--ink)}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--orange);display:grid;place-items:center;flex:0 0 auto}
+.logo svg{width:22px;height:22px}
+.brand{line-height:1.05;min-width:0}
+.brand strong{font-size:16.5px;letter-spacing:-.02em;display:block;color:var(--ink);white-space:nowrap}
+.brand span{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.current-pill{margin-left:auto;flex-shrink:0;display:inline-flex;align-items:center;gap:7px;background:var(--surface-tint);border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:800}
+.current-pill i{width:7px;height:7px;border-radius:50%;background:#22A35C;display:block}
+@media(max-width:640px){.brand span{display:none}.current-pill{padding:7px 10px;font-size:12px}}
+
+/* Drawer menu — slides in from the left */
+.drawer-backdrop{position:fixed;inset:0;background:rgba(18,28,21,.44);z-index:70;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(324px,88vw);background:#fff;z-index:80;transform:translateX(-106%);visibility:hidden;transition:transform .3s cubic-bezier(.32,.72,.28,1),visibility 0s .3s;box-shadow:24px 0 48px rgba(18,28,21,.18);display:flex;flex-direction:column;padding:18px 16px 20px;overflow:auto}
+.drawer.open{transform:translateX(0);visibility:visible;transition:transform .3s cubic-bezier(.32,.72,.28,1)}
+@media(prefers-reduced-motion:reduce){.drawer,.drawer-backdrop{transition:none}}
+.drawer-head{display:flex;align-items:center;gap:10px}
+.drawer-head .brand strong{font-size:15.5px}
+.drawer-close{margin-left:auto;width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}
+.drawer-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);margin:22px 4px 8px}
+.tabs{display:flex;flex-direction:column;gap:6px}
+.tab{border:1px solid transparent;background:transparent;color:var(--ink);border-radius:14px;padding:12px 12px;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:52px;text-align:left;width:100%}
+.tab svg{width:19px;height:19px;flex:0 0 auto;color:var(--muted)}
+.tab small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.35}
+.tab .tab-text{flex:1;min-width:0}
+.tab .chev{color:var(--muted2);font-weight:800;flex:0 0 auto}
+.tab:hover{background:var(--surface-soft);border-color:var(--line)}
+.tab.active{background:var(--ink);color:#fff}
+.tab.active svg,.tab.active .chev{color:#FFB38A}
+.tab.active small{color:#C4D2C8}
+.drawer-foot{margin-top:auto;padding-top:20px}
+.drawer-scenery{border-top:1px solid var(--line);padding-top:14px;display:flex;align-items:center;gap:10px}
+.drawer-scenery p{margin:0;font-size:12px;line-height:1.5;color:var(--muted);flex:1}
+.scenery-toggle{flex:0 0 auto;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:999px;padding:9px 13px;font-size:12.5px;font-weight:800;cursor:pointer;min-height:40px}
+
+/* Intro — compact header inside the Projects panel */
+.intro{background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 12px 32px rgba(24,36,32,.08)}
+.intro-badge{display:inline-flex;align-items:center;gap:8px;background:var(--orange-soft);border:1px solid #FFD9BE;color:var(--orange-dark);font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
+.intro-badge i{width:7px;height:7px;background:var(--orange);border-radius:50%;display:block;box-shadow:0 0 0 4px rgba(232,93,18,.16)}
+.intro h1{font-size:27px;line-height:1.08;letter-spacing:-.03em;margin:12px 0 8px;font-weight:800;color:var(--ink)}
+.intro h1 em{font-family:"Fraunces",serif;font-style:normal;color:var(--orange2);font-weight:700}
+.intro p{color:var(--muted);font-size:14.5px;line-height:1.55;max-width:680px;margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.stat{background:var(--surface-soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{font-size:18px;display:block;letter-spacing:-.03em;white-space:nowrap;color:var(--ink)}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.3;display:block;margin-top:2px}
+@media(min-width:760px){.intro h1{font-size:32px}.stats{grid-template-columns:repeat(4,1fr)}}
+
+/* Decluttered feed head — one headline, search, town header. That's it. */
+.feed-title{font-size:23px;line-height:1.15;letter-spacing:-.03em;margin:2px 0 0;font-weight:800;color:var(--ink)}
+.feed-title em{font-family:"Fraunces",serif;font-style:normal;color:var(--orange2);font-weight:700}
+.town-bar{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:16px 2px 0}
+.town-bar h2{font-size:17px;margin:0;color:var(--ink);letter-spacing:-.01em}
+.town-count{font-size:13px;color:var(--muted);margin:0;font-weight:600}
+/* Previous searches — filed in the drawer */
+.history-list{display:flex;flex-direction:column;gap:4px}
+.history-item{border:1px solid transparent;background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;text-align:left;width:100%}
+.history-item small{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted)}
+.history-item .chev{color:var(--muted2);font-weight:800}
+.history-item:hover{background:var(--surface-soft);border-color:var(--line)}
+.history-empty{font-size:13px;color:var(--muted);line-height:1.5;margin:0 4px}
+
+/* Layout */
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 28px}
+.panel{margin-top:20px}
+.panel[hidden]{display:none}
+
+/* Permanent crane — parked at the top edge of the content area at all times, part of the layout.
+   It never slides in or fades out. On menu switches it makes one tidy lift, always the same:
+   trolley rolls out, cable drops, the panel rises straight up dead level, cable retracts,
+   trolley rolls home. ~0.9s, ease-in-out, no bounce, no swing. */
+.crane{--park-x:min(36vw,400px);position:relative;height:48px;margin:12px 2px -6px;pointer-events:none}
+.crane-structure{position:absolute;inset:0}
+.crane-structure svg{display:block;width:100%;height:48px}
+.crane-trolley{position:absolute;top:11px;left:50%;width:28px;transform:translateX(var(--park-x));will-change:transform}
+.crane-trolley-block{width:28px;height:9px;border-radius:2px;background:var(--orange);box-shadow:0 1px 3px rgba(24,36,32,.25)}
+.crane-drop{position:relative;width:2px;height:7px;margin:0 auto;background:#2A3A31}
+.crane-hook{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:16px;height:13px;display:block}
+.crane.lifting .crane-trolley{animation:trolleyLift .9s ease-in-out both}
+.crane.lifting .crane-drop{animation:cableLift .9s ease-in-out both}
+@keyframes trolleyLift{0%{transform:translateX(var(--park-x))}22%,78%{transform:translateX(-14px)}100%{transform:translateX(var(--park-x))}}
+@keyframes cableLift{0%{height:7px}22%,78%{height:34px}100%{height:7px}}
+.panel-carry{animation:panelTidy .9s ease-in-out both;transform-origin:50% 0}
+@keyframes panelTidy{0%{transform:translateY(22px);opacity:.45}24%{transform:translateY(22px);opacity:1}72%{transform:translateY(0) rotate(0deg)}84%{transform:translateY(0) rotate(.16deg)}93%{transform:translateY(0) rotate(-.1deg)}100%{transform:translateY(0) rotate(0deg)}}
+@media(prefers-reduced-motion:reduce){.crane.lifting .crane-trolley,.crane.lifting .crane-drop{animation:none}.panel-carry{animation:none}}
+
+/* Identify */
+.identify{background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px;position:relative;overflow:hidden;box-shadow:0 12px 32px rgba(24,36,32,.07)}
+.identify:before{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;background:radial-gradient(circle,rgba(232,93,18,.14),transparent 65%);pointer-events:none}
+.identify h2{margin:0;font-size:20px;color:var(--ink)}
+.identify p{color:var(--muted);font-size:14px;line-height:1.6}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.example{border:1px solid var(--line2);background:var(--surface-soft);color:var(--ink2);border-radius:999px;padding:9px 11px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:38px}
+.example:hover{border-color:var(--ink)}
+.identify-row{display:flex;flex-direction:column;gap:10px}
+.identify-row label{color:var(--ink)}
+.identify-row textarea{width:100%;background:#fff;border:1px solid var(--line2);border-radius:14px;color:var(--ink);padding:14px;min-height:76px;resize:vertical;outline:none}
+.identify-row textarea::placeholder{color:var(--muted2)}
+.identify-row textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,93,18,.18)}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-orange{background:var(--orange);color:#fff;box-shadow:0 8px 20px rgba(232,93,18,.24)}
+.btn-orange:hover{background:var(--orange-dark)}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line2)}
+.match-results{margin-top:14px;display:grid;gap:10px}
+.match-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.match-card:hover{border-color:rgba(232,93,18,.55)}
+.match-top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.match-score{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5F3D00;background:#FFD166;padding:5px 7px;border-radius:999px;white-space:nowrap}
+.empty-note{color:var(--muted);font-size:14px;line-height:1.6;background:var(--surface-soft);border:1px dashed var(--line2);border-radius:14px;padding:14px}
+.empty-note strong{color:var(--ink)}
+
+/* Controls */
+.controls{position:sticky;top:64px;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:12px 10px 10px;margin:14px -10px 0;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(24,36,32,.06)}
+.search{position:relative}
+.search input{width:100%;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:14px 16px 14px 44px;color:var(--ink);outline:none;min-height:48px}
+.search input::placeholder{color:var(--muted2)}
+.search input:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,93,18,.16)}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;opacity:.75;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line2);background:#fff;color:var(--ink2);border-radius:999px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.chip small{opacity:.65;font-weight:800}
+.chip:hover{border-color:var(--ink)}
+.chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.result-line{font-size:13px;color:var(--muted);margin:12px 2px 0}
+.result-line b{color:var(--ink)}
+/* Currently displaying — quiet line directly under the town search box */
+.display-line{font-size:12.5px;font-weight:700;color:var(--muted);margin:9px 2px 0}
+.display-line b{color:var(--ink2)}
+
+/* Fun facts — quiet secondary line under the dirt-pile sentence while
+   research runs, and the headline + fact in the nothing-found empty state */
+.fun-fact-line{font-size:13px;line-height:1.55;color:var(--muted);margin:8px 2px 0;max-width:720px}
+.fun-fact-line[hidden]{display:none}
+.fun-fact-line strong{color:var(--ink2);font-weight:800}
+.fun-fact-headline{display:block;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.01em;margin-bottom:6px}
+.fun-fact-body{display:block;font-size:14px;line-height:1.6;color:var(--ink2);margin-bottom:10px}
+
+/* Digging scene — shown in the status area while a town research runs.
+   The worker digs on a loop; the dirt pile beside him grows slowly over
+   ~80 seconds and then holds. A second search (or an automatic retry)
+   adds .wiping: he pauses, wipes his brow, then digs on. */
+.digger{margin:14px auto 0;max-width:360px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:18px;padding:10px 12px 4px;box-shadow:0 8px 24px rgba(24,36,32,.06)}
+.digger[hidden]{display:none}
+.digger svg{display:block;width:100%;height:auto}
+.digger .dig-crew{transform-origin:112px 92px}
+.digger.run .dig-crew{animation:digBob 1.15s ease-in-out infinite}
+.digger .dig-arm{transform-origin:121px 59px}
+.digger.run .dig-arm{animation:digSwing 1.15s ease-in-out infinite}
+.digger .pile{transform-origin:207px 116px;transform:scale(.3)}
+.digger.run .pile{animation:pileGrow 80s linear forwards}
+.digger .hole{transform-origin:170px 117px;transform:scale(.72)}
+.digger.run .hole{animation:holeDeepen 80s linear forwards}
+.digger .clod{opacity:0}
+.digger.run .clod{animation:clodFly 1.15s ease-in infinite}
+.digger .wipe-arm{opacity:0}
+.digger .sweat{opacity:0}
+.digger.wiping .dig-crew,.digger.wiping .dig-arm{animation-play-state:paused}
+.digger.wiping .clod{animation:none;opacity:0}
+.digger.wiping .dig-arm{opacity:0}
+.digger.wiping .wipe-arm{opacity:1}
+.digger.wiping .sweat{animation:sweatDrop .55s ease-in .15s 2}
+@keyframes digBob{0%,100%{transform:rotate(0deg) translateY(0)}35%{transform:rotate(2.4deg) translateY(1.5px)}55%{transform:rotate(-1.4deg) translateY(-1px)}}
+@keyframes digSwing{0%,100%{transform:rotate(7deg)}35%{transform:rotate(-17deg)}55%{transform:rotate(15deg)}}
+@keyframes pileGrow{from{transform:scale(.3)}to{transform:scale(1)}}
+@keyframes holeDeepen{from{transform:scale(.72)}to{transform:scale(1.12)}}
+@keyframes clodFly{0%,38%{transform:translate(0,0);opacity:0}46%{opacity:1}78%{transform:translate(40px,-26px);opacity:1}94%,100%{transform:translate(50px,-4px);opacity:0}}
+@keyframes sweatDrop{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(9px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.digger.run .dig-crew,.digger.run .dig-arm,.digger.run .clod{animation:none}.digger.run .pile{animation:none;transform:scale(.62)}.digger.run .hole{animation:none;transform:scale(.9)}}
+
+/* Cards */
+.grid{display:grid;gap:12px;margin-top:12px}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:980px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;cursor:pointer;text-align:left;color:var(--ink);width:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 10px rgba(24,36,32,.05);transition:border-color .15s,transform .15s,box-shadow .15s}
+.card:hover{border-color:rgba(232,93,18,.5);transform:translateY(-1px);box-shadow:0 10px 24px rgba(24,36,32,.09)}
+.card-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:6px 8px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill-under{background:#FFEDDF;color:#9A3D08}
+.pill-planned{background:#E1EEFC;color:#17548F}
+.pill-proposed{background:#ECE7FB;color:#53379E}
+.pill-open{background:#DDF5E5;color:#136534}
+.pill-soon{background:#FFF0BE;color:#7A5200}
+.cat{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card h3{margin:0;font-size:17px;line-height:1.25;letter-spacing:-.02em;color:var(--ink)}
+.loc{font-size:13px;color:var(--ink2);display:flex;gap:6px;line-height:1.4}
+.desc{font-size:13.5px;line-height:1.6;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.meta{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:6px}
+.meta div{font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.meta span{color:var(--muted2);font-weight:700;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;display:block}
+.card-foot{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:var(--orange2)}
+.card{overflow:hidden}
+.sv-photo{margin:-16px -16px 2px;line-height:0;background:#E7EEE7}
+.sv-photo[hidden]{display:none}
+.sv-photo img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.sheet-photo{margin:14px 0 6px;border-radius:16px;overflow:hidden;line-height:0;background:#E7EEE7}
+.sheet-photo[hidden]{display:none}
+.sheet-photo img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+
+/* Map */
+.map-card{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(24,36,32,.07)}
+.map-head{padding:16px 16px 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.map-head h2{margin:0;font-size:20px;color:var(--ink)}
+.map-head p{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5;max-width:560px}
+.map-badge{background:var(--surface-soft);border:1px solid var(--line);border-radius:999px;padding:8px 10px;font-size:12px;font-weight:800;height:fit-content;color:var(--ink2)}
+#map{height:calc(100vh - 152px);height:calc(100dvh - 152px);min-height:460px;width:100%;background:#E7EEE7}
+.map-fallback{display:none}
+.map-fallback img{width:100%;height:auto;display:block}
+.map-fallback.show{display:block}
+.pin{width:30px;height:30px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.pin--on{background:#fff;color:var(--ink);border-color:var(--orange);transform:scale(1.12)}
+.attrib{padding:10px 16px 14px;font-size:11px;color:var(--muted2)}
+.attrib a{color:var(--muted);text-decoration:underline}
+
+/* Detail sheet */
+.overlay{position:fixed;inset:0;background:rgba(18,28,21,.52);backdrop-filter:blur(6px);z-index:90;display:none;align-items:end;justify-content:center}
+.overlay.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;border:1px solid var(--line2);padding:20px 18px 28px;color:var(--ink)}
+@media(min-width:700px){.overlay{align-items:center;padding:18px}.sheet{border-radius:24px}}
+.sheet-handle{width:44px;height:4px;background:rgba(24,36,32,.2);border-radius:999px;margin:0 auto 14px}
+@media(min-width:700px){.sheet-handle{display:none}}
+.sheet h2{font-size:24px;line-height:1.15;letter-spacing:-.03em;margin:10px 0 8px;color:var(--ink)}
+.sheet .what{font-size:15px;line-height:1.7;color:var(--ink2)}
+.detail-grid{display:grid;gap:10px;margin:16px 0}
+@media(min-width:640px){.detail-grid{grid-template-columns:1fr 1fr}}
+.detail-box{background:var(--surface-soft);border:1px solid var(--line);border-radius:14px;padding:12px}
+.detail-box span{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted2);font-weight:800;display:block;margin-bottom:5px}
+.detail-box p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.sources{display:grid;gap:8px;margin-top:10px}
+.source-link{display:flex;justify-content:space-between;gap:12px;align-items:center;text-decoration:none;background:var(--ink);color:#fff;border-radius:12px;padding:12px 13px;font-weight:700;font-size:13.5px;line-height:1.4;min-height:48px}
+.source-link span:last-child{color:#FFB38A;font-weight:900}
+.close-btn{position:sticky;top:0;float:right;background:#fff;border:1px solid var(--line2);color:var(--ink);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font-size:18px;z-index:2}
+
+/* Scenery caption + controls */
+.scenery-bar{position:fixed;left:12px;bottom:12px;z-index:35;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;box-shadow:0 8px 24px rgba(24,36,32,.14);max-width:calc(100vw - 24px)}
+.scenery-bar .scenery-name{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scenery-bar .scenery-credit{font-size:11px;color:var(--muted2);white-space:nowrap}
+@media(max-width:560px){.scenery-bar .scenery-credit{display:none}}
+.scenery-btn{width:32px;height:32px;min-height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:13px;flex:0 0 auto;padding:0}
+.scenery-btn:hover{border-color:var(--ink)}
+
+/* Footer / ad slot */
+#ad-slot{max-width:1120px;margin:18px auto 0;padding:0 16px}
+#ad-slot:empty{display:none}
+.footer{max-width:1120px;margin:24px auto 0;padding:18px 16px 84px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.footer-inner{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:18px;padding:16px}
+.footer strong{color:var(--ink)}
+.footer a{color:var(--orange2);font-weight:700}
+.no-results{padding:22px;border:1px dashed var(--line2);border-radius:18px;color:var(--muted);text-align:center;line-height:1.6;background:rgba(255,255,255,.92)}
+
+/* See More Results — under the Projects feed */
+.feed-more{display:flex;justify-content:center;margin-top:14px}
+.feed-more-btn{min-width:220px}
+
+/* Explore — projects by kind */
+.explore-search-row{display:flex;gap:8px}
+.explore-search-row .search{flex:1;min-width:0}
+.kind-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+.kind-row label{font-weight:800;font-size:13.5px;color:var(--ink);flex:0 0 auto}
+.kind-row select{flex:1;min-width:0;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:12px 14px;color:var(--ink);min-height:48px;outline:none;cursor:pointer}
+.kind-row select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,93,18,.16)}
+
+/* Drop a tip + Site Scout */
+.tip-open-btn{width:100%;margin-top:12px}
+.scout-list{display:flex;flex-direction:column;gap:4px}
+.scout-item{font-size:14px;font-weight:700;color:var(--ink);padding:10px 12px;background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;line-height:1.4}
+.tip-form{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.tip-field{display:flex;flex-direction:column;gap:7px}
+.tip-field label{font-weight:800;font-size:13.5px;color:var(--ink)}
+.tip-field input,.tip-field textarea{width:100%;background:#fff;border:1px solid var(--line2);border-radius:14px;color:var(--ink);padding:13px 14px;outline:none}
+.tip-field textarea{min-height:84px;resize:vertical}
+.tip-field input::placeholder,.tip-field textarea::placeholder{color:var(--muted2)}
+.tip-field input:focus,.tip-field textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,93,18,.18)}
+.tip-msg{font-size:14px;line-height:1.55;color:var(--ink2);background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:none}
+.tip-msg.show{display:block}
+.tip-intro{color:var(--muted);font-size:14.5px;line-height:1.55;margin:6px 0 0}
+.tip-success p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px}
+.tip-badge-line{font-weight:800;color:var(--ink)!important}
+
+/* Cone Wings game — bottom of the Projects panel */
+.game{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 12px 32px rgba(24,36,32,.07)}
+.game h2{margin:0;font-size:20px;color:var(--ink)}
+.game-intro{color:var(--muted);font-size:14px;line-height:1.55;margin:6px 0 14px}
+.game-stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line2);background:#DFF1FB}
+#coneCanvas{display:block;width:100%;height:320px;touch-action:none;cursor:pointer}
+#coneCanvas:focus-visible{outline:3px solid rgba(232,93,18,.55);outline-offset:2px}
+.game-over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.84);text-align:center;padding:16px}
+.game-over.show{display:flex}
+.game-over-score{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.game-over-best{font-size:13px;font-weight:700;color:var(--muted);margin:5px 0 0}
+.game-over-line{font-size:14.5px;color:var(--ink2);margin:8px 0 14px}
+.game-hint{font-size:12.5px;color:var(--muted2);margin:10px 2px 0;line-height:1.5}
+.games-lead{color:var(--muted);font-size:14px;line-height:1.55;margin:26px 2px -12px}
+/* Site Stack — construction Tetris under Cone Wings */
+.stack-layout{display:flex;flex-direction:column;gap:10px;align-items:center}
+.stack-board-wrap{position:relative;line-height:0;flex:0 0 auto}
+#stackCanvas{display:block;width:180px;height:360px;background:#F8FAF8;border:1px solid var(--line2);border-radius:12px;touch-action:none}
+#stackCanvas:focus-visible{outline:3px solid rgba(232,93,18,.55);outline-offset:2px}
+.stack-side{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;justify-content:center;align-items:stretch;width:100%;line-height:1.3}
+.stack-stat{background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;padding:7px 12px;display:flex;align-items:baseline;gap:7px}
+.stack-stat span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted2)}
+.stack-stat b{font-size:17px;color:var(--ink);letter-spacing:-.02em}
+.stack-next{background:var(--surface-soft);border:1px solid var(--line);border-radius:12px;padding:5px 10px;display:flex;align-items:center;gap:8px}
+.stack-next span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted2)}
+#stackNext{display:block;width:44px;height:44px}
+.stack-over{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,255,255,.88);border-radius:12px;text-align:center;padding:14px;line-height:1.4;z-index:2}
+.stack-over.show{display:flex}
+.stack-over-score{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+.stack-over-best{font-size:13px;font-weight:700;color:var(--muted);margin:5px 0 0}
+.stack-over-line{font-size:14.5px;color:var(--ink2);margin:8px 0 14px}
+#siteStackGame{padding:16px}
+.stack-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.stack-btn{min-width:52px;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--ink);font-size:18px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}
+.stack-btn:hover{border-color:var(--ink)}
+.stack-btn:active{background:var(--orange-soft);border-color:var(--orange)}
+.stack-btn-drop{font-size:14px;letter-spacing:.02em;padding:10px 18px}
+</style>
+</head>
+<body>
+<!-- Rotating scenery background -->
+<div class="scenery" aria-hidden="true">
+  <div class="scenery-slide active" style="background-image:url(assets/parks/park-1.jpg)" data-name="Mountain light over forested ridges"></div>
+  <div class="scenery-slide" style="background-image:url(assets/parks/park-2.jpg)" data-name="Alpine lake beneath rocky peaks"></div>
+  <div class="scenery-slide" style="background-image:url(assets/parks/park-3.jpg)" data-name="Fog rolling over green highlands"></div>
+  <div class="scenery-slide" style="background-image:url(assets/parks/park-4.jpg)" data-name="Sunlight through tall forest"></div>
+  <div class="scenery-slide" style="background-image:url(assets/parks/park-5.jpg)" data-name="Golden hour over open country"></div>
+  <div class="scenery-slide" style="background-image:url(assets/parks/park-6.jpg)" data-name="Snow-capped peak at dusk"></div>
+</div>
+<div class="scenery-veil" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-5 6 5v11"/><path d="M9 21v-6h6v6"/><path d="M12 5V2"/><path d="M9 2h6"/></svg>
+    </div>
+    <div class="brand"><strong>What's Being Built</strong><span>whatsbeingbuiltapp.com</span></div>
+    <span class="current-pill"><i></i><span id="currentSection">Projects</span></span>
+  </div>
+</header>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M6 21V10l6-5 6 5v11"/><path d="M9 21v-6h6v6"/><path d="M12 5V2"/><path d="M9 2h6"/></svg>
+    </div>
+    <div class="brand"><strong>What's Being Built</strong><span>Menu</span></div>
+    <button class="drawer-close" id="drawerClose" aria-label="Close menu">✕</button>
+  </div>
+  <p class="drawer-label">Go to</p>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" role="tab" id="tab-projects" data-tab="projects" aria-selected="true" aria-controls="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="tab-text">Projects<small>Everything going up, town by town.</small></span><span class="chev">›</span></button>
+    <button class="tab" role="tab" id="tab-map" data-tab="map" aria-selected="false" aria-controls="mapSection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span class="tab-text">Map<small>Same projects. With pins.</small></span><span class="chev">›</span></button>
+    <button class="tab" role="tab" id="tab-identify" data-tab="identify" aria-selected="false" aria-controls="identify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="tab-text">Identify<small>Saw a site? It knows what it is.</small></span><span class="chev">›</span></button>
+    <button class="tab" role="tab" id="tab-explore" data-tab="explore" aria-selected="false" aria-controls="explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg><span class="tab-text">Explore<small>Same projects. Sorted by kind.</small></span><span class="chev">›</span></button>
+  </nav>
+  <p class="drawer-label">Previous searches</p>
+  <div class="history-list" id="historyList"></div>
+  <div id="scoutSection" hidden>
+    <p class="drawer-label">Site Scout</p>
+    <div class="scout-list" id="scoutList"></div>
+  </div>
+  <div class="drawer-foot">
+    <div class="drawer-scenery">
+      <p><strong style="color:var(--ink)">Background photos</strong></p>
+      <button class="scenery-toggle" id="sceneryPauseDrawer" type="button">Pause</button>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <div class="wrap">
+    <!-- Permanent crane — parked at the top edge of the content area; it makes the tidy lift on menu switches and otherwise just sits there -->
+    <div class="crane" id="crane" aria-hidden="true">
+      <div class="crane-structure">
+        <svg viewBox="0 0 1120 48" preserveAspectRatio="none" focusable="false">
+          <g stroke="#2A3A31" stroke-width="2" stroke-linecap="round" fill="none">
+            <line x1="6" y1="16" x2="1114" y2="16" vector-effect="non-scaling-stroke"/>
+            <line x1="1032" y1="16" x2="1032" y2="48" vector-effect="non-scaling-stroke"/>
+            <line x1="1056" y1="16" x2="1056" y2="48" vector-effect="non-scaling-stroke"/>
+          </g>
+          <g stroke="#2A3A31" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".6">
+            <line x1="1032" y1="31" x2="1056" y2="31" vector-effect="non-scaling-stroke"/>
+            <line x1="1032" y1="31" x2="1056" y2="45" vector-effect="non-scaling-stroke"/>
+            <line x1="1056" y1="31" x2="1032" y2="45" vector-effect="non-scaling-stroke"/>
+            <line x1="1044" y1="16" x2="1044" y2="4" vector-effect="non-scaling-stroke"/>
+            <line x1="1044" y1="5" x2="776" y2="15" vector-effect="non-scaling-stroke"/>
+            <line x1="1044" y1="5" x2="1108" y2="15" vector-effect="non-scaling-stroke"/>
+          </g>
+          <rect x="1096" y="18" width="14" height="18" fill="#2A3A31" opacity=".8"/>
+        </svg>
+      </div>
+      <div class="crane-trolley">
+        <div class="crane-trolley-block"></div>
+        <div class="crane-drop">
+          <svg class="crane-hook" viewBox="0 0 16 13" focusable="false"><rect x="0" y="0" width="16" height="6" rx="2" fill="#E85D12"/><path d="M8 6 v2.5 a3.5 3.5 0 1 1 -3.5 -3.5" stroke="#E85D12" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- IDENTIFY -->
+    <section class="panel identify" id="identify" role="tabpanel" aria-labelledby="tab-identify" hidden>
+      <h2>Saw a site? Type where it was — we'll try to name it.</h2>
+      <div class="identify-row">
+        <label for="identifyInput" style="font-weight:800;font-size:13px">Where was it?</label>
+        <textarea id="identifyInput" placeholder="e.g. Big site on County Road 120 in Sartell, across from Walmart — looks like a store going up"></textarea>
+        <button class="btn btn-orange" id="identifyBtn">Find matching projects →</button>
+      </div>
+      <div id="identifyResults" class="match-results" aria-live="polite"></div>
+      <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px">
+        <button class="btn btn-ghost" id="identifyTipBtn" type="button" style="width:100%">Saw something we don't have? Drop a tip.</button>
+      </div>
+    </section>
+
+    <!-- MAP -->
+    <section class="panel" id="mapSection" role="tabpanel" aria-labelledby="tab-map" hidden>
+      <div class="map-card">
+        <div id="map" role="img" aria-label="Map of pinned construction projects for the town you are viewing"></div>
+        <div id="mapFallback" class="map-fallback">
+          <img src="assets/map-fallback.png" width="800" height="500" alt="Static map showing six pinned construction projects around Sartell and St. Cloud, Minnesota">
+          <div class="attrib"><a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPLORE -->
+    <section class="panel" id="explore" role="tabpanel" aria-labelledby="tab-explore" hidden>
+      <h1 class="feed-title">What's going up, <em>by kind.</em></h1>
+
+      <div class="controls">
+        <div class="explore-search-row">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="exploreSearchInput" type="search" placeholder="Try a town. Any town." aria-label="Search a town to explore by kind">
+          </div>
+          <button class="btn btn-orange" id="exploreSearchBtn" type="button">Search</button>
+        </div>
+        <p class="display-line" id="exploreDisplayLine">Currently displaying <b>St. Cloud, MN</b></p>
+        <div class="kind-row">
+          <label for="exploreKind">Kind</label>
+          <select id="exploreKind" aria-label="Kind of project">
+            <option value="Dining" selected>Dining</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Sports">Sports</option>
+            <option value="Government">Government</option>
+            <option value="Retail">Retail</option>
+            <option value="Housing">Housing</option>
+            <option value="Misc">Misc</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="town-bar">
+        <p class="town-count" id="exploreResultLine"></p>
+      </div>
+      <p class="result-line" id="exploreResearchStatus" role="status" aria-live="polite" style="display:none"></p>
+      <p class="fun-fact-line" id="exploreFunFactLine" aria-live="polite" hidden></p>
+      <div class="digger" id="exploreDiggerScene" hidden aria-hidden="true"></div>
+      <div id="exploreGrid" class="grid"></div>
+      <div id="exploreEmpty" class="no-results" style="display:none"></div>
+    </section>
+
+    <!-- FEED -->
+    <section class="panel" id="feed" role="tabpanel" aria-labelledby="tab-projects">
+      <h1 class="feed-title">Something's <em>always</em> going up.</h1>
+
+      <div class="controls">
+        <div class="explore-search-row">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Try a town. Any town." aria-label="Search projects, or enter a place to research live">
+          </div>
+          <button class="btn btn-orange" id="searchBtn" type="button">Search</button>
+        </div>
+        <p class="display-line" id="displayLine">Currently displaying <b>St. Cloud, MN</b></p>
+      </div>
+
+      <div class="town-bar">
+        <p class="town-count" id="resultLine"></p>
+      </div>
+      <p class="result-line" id="researchStatus" role="status" aria-live="polite" style="display:none"></p>
+      <p class="fun-fact-line" id="funFactLine" aria-live="polite" hidden></p>
+      <div class="digger" id="diggerScene" hidden aria-hidden="true"></div>
+      <div id="projectGrid" class="grid"></div>
+      <div class="feed-more" id="feedMoreWrap" style="display:none"><button class="btn btn-ghost feed-more-btn" id="feedMoreBtn" type="button">See More Results</button></div>
+      <div id="noResults" class="no-results" style="display:none">No projects match that search yet.<br>Try a street name, a landmark, or a different city — or describe the site under the <a href="#identify" style="color:var(--orange2);font-weight:800">Identify</a> tab.</div>
+
+      <p class="games-lead">Sometimes the server takes a minute or two to load. If you're bored, here ya go.</p>
+
+      <!-- Cone Wings — a tiny game while you wait on research -->
+      <div class="game" id="coneGame">
+        <h2>Cone Wings</h2>
+        <p class="game-intro">Bored? Tap to flap. Don't eat the caution tape.</p>
+        <div class="game-stage">
+          <canvas id="coneCanvas" height="320" tabindex="0" role="img" aria-label="Cone Wings game. Tap, click, or press Space to flap the construction worker — traffic cones for wings — through gaps in the caution tape."></canvas>
+          <div class="game-over" id="coneOver">
+            <div>
+              <div class="game-over-score" id="coneOverScore">0 gaps cleared</div>
+              <p class="game-over-best" id="coneOverBest"></p>
+              <p class="game-over-line">Down he goes. The tape wins this round.</p>
+              <button class="btn btn-orange" id="coneAgain" type="button">Run it back</button>
+            </div>
+          </div>
+        </div>
+        <p class="game-hint">Tap the game, click, or press Space / ↑ to flap. One point for every tape gap you clear.</p>
+      </div>
+
+      <!-- Site Stack — construction Tetris, directly under Cone Wings -->
+      <div class="game" id="siteStackGame">
+        <h2>Site Stack</h2>
+        <p class="game-intro">Stack the materials. Don't bury the crew.</p>
+        <div class="stack-layout">
+          <div class="stack-board-wrap">
+            <canvas id="stackCanvas" width="180" height="360" tabindex="0" role="img" aria-label="Site Stack game board, 10 columns by 20 rows. Stack falling construction materials to clear rows."></canvas>
+            <div class="stack-over show" id="stackOver">
+              <div>
+                <div class="stack-over-score" id="stackOverScore" style="display:none"></div>
+                <p class="stack-over-best" id="stackOverBest" style="display:none"></p>
+                <p class="stack-over-line" id="stackOverLine" style="display:none">Site's a mess. Run it back.</p>
+                <button class="btn btn-orange" id="stackStartBtn" type="button">Start stacking</button>
+              </div>
+            </div>
+          </div>
+          <div class="stack-side" aria-live="polite">
+            <div class="stack-stat"><span>Score</span><b id="stackScore">0</b></div>
+            <div class="stack-stat"><span>Lines</span><b id="stackLines">0</b></div>
+            <div class="stack-stat"><span>Best</span><b id="stackBest">0</b></div>
+            <div class="stack-next"><span>Next</span><canvas id="stackNext" width="80" height="80" aria-hidden="true"></canvas></div>
+          </div>
+        </div>
+        <div class="stack-controls" role="group" aria-label="Site Stack controls">
+          <button class="stack-btn" id="stackLeft" type="button" aria-label="Move left">◀</button>
+          <button class="stack-btn" id="stackRight" type="button" aria-label="Move right">▶</button>
+          <button class="stack-btn" id="stackRotate" type="button" aria-label="Rotate">↻</button>
+          <button class="stack-btn" id="stackDown" type="button" aria-label="Soft drop">▼</button>
+          <button class="stack-btn stack-btn-drop" id="stackDrop" type="button" aria-label="Hard drop">Drop</button>
+        </div>
+        <p class="game-hint">Keys: ← / → move, ↓ soft drop, ↑ or X rotate, Space hard drop. Clear a row for 100 — clear four at once for 800.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Future banner slot: layout reserved, no advertising code yet -->
+  <div id="ad-slot" aria-hidden="true"></div>
+
+</main>
+
+<!-- Detail sheet -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet" id="sheet">
+    <button class="close-btn" id="closeSheet" aria-label="Close details">✕</button>
+    <div class="sheet-handle"></div>
+    <div id="sheetContent"></div>
+  </div>
+</div>
+
+<!-- Tip sheet -->
+<div class="overlay" id="tipOverlay" role="dialog" aria-modal="true" aria-labelledby="tipTitle">
+  <div class="sheet" id="tipSheet">
+    <button class="close-btn" id="closeTipSheet" aria-label="Close tip form">✕</button>
+    <div class="sheet-handle"></div>
+    <div id="tipContent"></div>
+  </div>
+</div>
+
+<script src="assets/hatch-maps.js"></script>
+<script src="assets/map_helpers.js"></script>
+<script>
+var PROJECTS = [{"name":"Bagley Drinking Water and Sanitary Sewer Improvements","category":"Other","status":"Proposed","what":"Predesign, design, engineer, construct, reconstruct, and rehabilitate drinking water infrastructure, including replacement of a water main, and sanitary sewer infrastructure in the city of Bagley.","locationLabel":"In Bagley, MN","address":"","city":"Bagley","state":"MN","lat":null,"lng":null,"costSize":"$7,200,000","developer":"","timeline":"","source1Label":"HF 1456 Introduction - 93rd Legislature (2023 - 2024)","source1Url":"https://www.revisor.mn.gov/bills/text.php?number=HF1456&session=ls93&version=list&session_number=0&session_year=2023","source2Label":null,"source2Url":null},{"name":"Bagley Water Infrastructure and Sanitary Sewer Improvements","category":"Other","status":"Planned","what":"Water infrastructure and sanitary sewer improvements planned in Bagley, with funding approved from the Minnesota Public Facilities Authority.","locationLabel":"In Bagley, MN","address":"","city":"Bagley","state":"MN","lat":null,"lng":null,"costSize":"$1.03 million","developer":"","timeline":"Funding approved 8/23/2018","source1Label":"PFA Approves $8.77 Million for Greater Minnesota Projects","source1Url":"https://www.leg.mn.gov/DOCS/2018/other/181224/governor/newsroom/index6507.htm","source2Label":null,"source2Url":null},{"name":"Bagley Water and Sewer Replacement Project","category":"Civic","status":"Recently opened","what":"Citywide multi-phase replacement and rehabilitation of Bagley drinking water and sanitary sewer infrastructure, built for Bagley Public Utilities by Reierson Construction with USDA and Minnesota Public Facilities Authority funding. Bagley Public Utilities Commission minutes on Jan. 14, 2026 approved final items for the project, including USDA Request #20 for $227,067.23, PFA Request #10 Final for $208,691.19, Reierson Construction Phase 1 Final Pay App #11 for $86,172.22, Phase 2/3 Final Pay App #10 for $318,177.87, and TanksCo Final Pay App #4 for $6,383. At the Feb. 11, 2026 meeting the commission was told USDA would allow closeout of the loan even though some Reierson signatures and documentation had not been obtained, and voted to pay Reierson to close out Phase 5, less 1% retainage and assessed liquidated damages. In July 2026 minutes the 1% retainage was still being held pending final paperwork, with liquidated damages still disputed.","locationLabel":"Citywide in Bagley, MN","address":"","city":"Bagley","state":"MN","lat":null,"lng":null,"costSize":"Final pay applications approved Jan. 14, 2026 included $86,172.22 for Phase 1, $318,177.87 for Phase 2/3, and $6,383 for TanksCo work","developer":"City of Bagley / Bagley Public Utilities — Reierson Construction (contractor)","timeline":"Multi-phase construction through 2025; final pay applications approved Jan. 14, 2026; Phase 5 and USDA loan closeout voted Feb. 11, 2026; retainage still held pending final paperwork in July 2026","source1Label":"Bagley Public Utilities Commission meeting minutes, Jan. 14, 2026 — final pay applications for water and sewer replacement project","source1Url":"https://www.bagleymn.us/vertical/sites/%7B6559C9B1-E3A0-49D2-8F61-839578467226%7D/uploads/Jan_14_2026_BPU_Commission_meeting_.pdf","source2Label":"Bagley Public Utilities Commission meeting minutes, Feb. 11, 2026 — USDA loan and Phase 5 closeout","source2Url":"https://www.bagleymn.us/vertical/sites/%7B6559C9B1-E3A0-49D2-8F61-839578467226%7D/uploads/Feb_11_2026_BPU_Commission_meeting_.pdf"},{"name":"Clearwater-Polk Electric Cooperative New Headquarters, Shop and Pole Yard","category":"Other","status":"Under construction","what":"New office and shop building for the cooperative, replacing its current location at 315 Main Ave N in Bagley. The co-op's Sept–Oct 2026 newsletter states it officially broke ground on its new building site north of Bagley on 370th Street on July 1, 2026, with the Board of Directors and representatives from Gordon Construction and MJB Architects gathered to celebrate. The new building will allow the co-op to operate out of an office and shop that better suits its needs. No cost or completion date was stated in the source.","locationLabel":"370th Street, north of Bagley","address":"","city":"Bagley","state":"MN","lat":null,"lng":null,"costSize":"","developer":"Gordon Construction; MJB Architects; Clearwater-Polk Electric Cooperative","timeline":"Broke ground July 1, 2026; under construction","source1Label":"Clearwater-Polk Electric Cooperative — Sept–Oct 2026 newsletter","source1Url":"https://clearwater-polk.com/sites/default/files/Clearwater-Polk%20Sept-Oct%202026.pdf","source2Label":"Clearwater-Polk Electric Cooperative","source2Url":"https://clearwater-polk.com"},{"name":"Grade Widen and Culvert Replacement","category":"Roads","status":"Planned","what":"Site work, paving and renovation of a bridge/tunnel in Bagley, including grade widening and culvert replacement.","locationLabel":"In Bagley, MN","address":"","city":"Bagley","state":"MN","lat":null,"lng":null,"costSize":"$1,349,138.17","developer":"","timeline":"Awarded as of 04/17/2020","source1Label":"Grade Widen and Culvert Replacement","source1Url":"https://projects.constructconnect.com/details/4943616-grade-widen-and-culvert-replacement&find_loc=minnesota-56621","source2Label":null,"source2Url":null},{"name":"Sanford Health clinic in Bagley","category":"Healthcare","status":"Planned","what":"A new 10,798-square-foot clinic in Bagley for Sanford Health, to be built by Kraus-Anderson Construction Company.","locationLabel":"In Bagley, MN","address":"","city":"Bagley","state":"MN","lat":null,"lng":null,"costSize":"10,798-square-foot","developer":"Greater Bemidji","timeline":"","source1Label":"Healthcare – Page 88 – REJournals","source1Url":"https://rejournals.com/sectors/healthcare/page/88/","source2Label":null,"source2Url":null},{"name":"CentraCare Sauk Crossing & Healthcare Hub Growth","category":"Healthcare","status":"Recently opened","what":"A cluster of new medical buildings in Sartell's Highway 15 healthcare hub: CentraCare remodeled Sauk Crossing into a 3-story, 60,000 sq ft clinic and opened its family medicine practice there on Jan 26, 2026; a new 9,000 sq ft RAYUS Radiology imaging center opened nearby; and Medical Arts Dental moved into its new facility in spring 2026. CentraCare is already looking at expanding Sauk Crossing further.","locationLabel":"CentraCare Sauk Crossing, off Highway 15 in the Sartell healthcare hub","address":"251 20th St N area","city":"Sartell","state":"MN","lat":45.58783,"lng":-94.2021,"costSize":"Sauk Crossing: 3 stories · 60,000 sq ft · RAYUS: 9,000 sq ft","developer":"CentraCare · RAYUS Radiology · Medical Arts Dental","timeline":"Family medicine opened Jan 26, 2026 · RAYUS & Medical Arts Dental opened spring 2026","source1Label":"St. Cloud Times — Jan 26, 2026","source1Url":"https://www.sctimes.com/story/news/local/sartell/2026/01/26/centracare-upgrades-its-family-medical-offerings-in-sartell/88312147007/","source2Label":"WJON / Granite City Sports — healthcare hub update, Apr 29, 2026","source2Url":"https://1390granitecitysports.com/ixp/67/p/sartell-healthcare-hub-update/"},{"name":"Discount Tire — Sartell","category":"Retail","status":"Under construction","what":"A new Discount Tire store for tire sales and service, joining Sartell's growing cluster of auto businesses along County Road 120. The chain already runs a Waite Park store among roughly 30 locations in Minnesota.","locationLabel":"County Road 120 & County Road 1, near West Bank, across from Walmart","address":"County Road 120 & County Road 1","city":"Sartell","state":"MN","lat":45.59292,"lng":-94.18498,"costSize":"","developer":"Discount Tire","timeline":"Construction underway in February 2026 · Expected opening toward the end of 2026","source1Label":"St. Cloud Times — Feb 17, 2026","source1Url":"https://www.sctimes.com/story/news/local/sartell/2026/02/17/construction-underway-at-new-discount-tire-in-sartell-auto-industry/88708390007/","source2Label":null,"source2Url":null},{"name":"Niron Magnetics Plant 1","category":"Industrial","status":"Under construction","what":"Wood secured the engineering, procurement and construction management (EPCM) contract for Niron Magnetics' Plant 1 in Sartell, announced Nov. 18, 2026 — described as the world's first full-scale Iron Nitride permanent magnet facility. The 287,000-square-foot plant will manufacture up to 1,500 tons of Iron Nitride permanent magnets annually when fully operational and create approximately 175 full-time jobs. First steel was raised at the Sartell site in September 2026, and initial production is targeted for late 2027.","locationLabel":"Fourth Avenue S., Sartell","address":"","city":"Sartell","state":"MN","lat":45.61241,"lng":-94.20862,"costSize":"287,000 square feet; up to 1,500 tons of magnets annually; about 175 jobs","developer":"Niron Magnetics","timeline":"Initial production targeted late 2027","source1Label":"Wood — Wood and Niron Magnetics to deliver world's first Iron Nitride permanent magnet plant (Nov. 18, 2026)","source1Url":"https://www.woodgroup.com/news/niron-iron-nitride-permanent-magnet-plant","source2Label":"audioXpress — Niron Magnetics Named CES 2027 Innovation Awards Honoree (Nov. 2026)","source2Url":"https://audioxpress.com/news/niron-magnetics-named-ces-2027-innovation-awards-honoree-for-rare-earth-free-iron-nitride-magnets"},{"name":"Sartell Mill District Redevelopment","category":"Other","status":"Proposed","what":"On Nov. 9, 2026 the Sartell City Council approved terms of a purchase agreement with Ryan Companies US for 20 to 22 acres of the former Verso Paper Mill site. Ryan Companies will begin an up-to-two-year due-diligence period studying the land, environmental factors, remaining concrete foundations and utility access, and reaching out to potential businesses that might operate there. The city will retain the existing riverfront walkway and additional land to continue developing the riverfront parkway, and a separate development agreement is to follow toward the end of due diligence. No tenant or specific use has been confirmed; the mayor said there is no indication of a data center.","locationLabel":"Former Verso Paper Mill site, Sartell","address":"","city":"Sartell","state":"MN","lat":null,"lng":null,"costSize":"20- to 22-acre site","developer":"Ryan Companies US","timeline":"Due-diligence study up to two years from November 2026","source1Label":"St. Cloud Times — Sartell, Ryan Companies look at developing Verso Paper Mill site (Nov. 17, 2026)","source1Url":"https://www.sctimes.com/story/money/business/2026/11/17/sartell-ryan-companies-begin-study-for-mill-district-redevelopment/92813942007/","source2Label":"St. Cloud Times — Sartell mayor addresses rumors about data center (Nov. 19, 2026)","source2Url":"https://www.sctimes.com/story/news/local/2026/11/19/could-data-center-come-to-sartell-mill-district-mayor-addresses-rumor/92842437007/"},{"name":"Scout Haven Apartments","category":"Housing","status":"Planned","what":"The largest apartment development in Sartell's history: roughly 500 units in 8–9 buildings plus a central amenity building, built in phases, with 8.2 acres dedicated to the city as parkland near Lake Francis and the Sartell Community Center. Phase 1 is an 80–88-unit building; its final plat was approved April 6, 2026, and Phase 2's plat followed in July, ahead of schedule.","locationLabel":"Scout Drive & Leander Drive, near the Sartell Community Center & Lake Francis","address":"Scout Dr & Leander Dr","city":"Sartell","state":"MN","lat":45.59351,"lng":-94.21179,"costSize":"25.19 acres · ~500 units at full build-out · 8 phases","developer":"Unique Opportunities (Alexandria, MN)","timeline":"Final plat Phase 1 approved April 2026 · Construction starting soon (city update, Aug 2026)","source1Label":"The Newsleaders — Scout Haven approval","source1Url":"https://thenewsleaders.com/plans-for-500-unit-scout-haven-complex-approved/","source2Label":"Sartell City Council minutes — July 14, 2025","source2Url":"https://sartellmn.com/07142025%20regular%20minutes.pdf"},{"name":"Third Rapids Apartments","category":"Housing","status":"Planned","what":"The Sartell City Council approved the preliminary and final plat for the Third Rapids project at its Sept. 14, 2026 meeting. The project covers two lots on an 88-acre parcel at Pinecone Road S. and 15th Street S.; Lot 1 will hold a 48-unit apartment building and Lot 2 will be developed after that. A Minnesota Housing notice dated Sept. 25, 2026 states the 48 units of permanent multifamily housing have estimated project costs of $21,291,601, a $1,400,000 HUD Risk Share loan, 8 units that may use Project Based Vouchers and 5 units that may use Section 811 Project Rental Assistance.","locationLabel":"Southwest corner of Pine Cone Road and 15th Street South, Sartell","address":"","city":"Sartell","state":"MN","lat":null,"lng":null,"costSize":"$21,291,601 estimated project costs; 48 units","developer":"Sand Cos. / Sartell Housing Group LLC","timeline":"Plat approved Sept. 14, 2026; no construction start date stated","source1Label":"The Newsleaders — 'Three Rivers' plat gets council OK (Nov. 2026)","source1Url":"https://thenewsleaders.com/three-rivers-plat-gets-council-ok/","source2Label":"Minnesota Housing — Notice of Finding of No Significant Impact, Third Rapids Apartments (Sept. 25, 2026)","source2Url":"https://www.mnhousing.gov/documents/54313/err_thirdrapids_9252026_fonsi-and-noi-rrof-notice/view"},{"name":"Wyndham Garden Hotel","category":"Hotel","status":"Opening soon","what":"The new four-story, 86-room Wyndham Garden Hotel at LeSauk Drive and Evergreen Drive in Sartell, next to the existing AmericInn by Wyndham, is now listed by Wyndham as opening in December 2026 — later than the Nov. 1 opening previously reported in September. Construction began in late September 2025, the second floor was started in March 2026, and the interior was being completed in September 2026.","locationLabel":"1201 LeSauk Drive, at LeSauk Drive and Evergreen Drive, Sartell","address":"","city":"Sartell","state":"MN","lat":45.59574,"lng":-94.1942,"costSize":"86 rooms; four stories; 50,000 square feet","developer":"Doug Boser, Rod Lindquist & Austin Ruehle · Inventure Properties","timeline":"Opening December 2026 (previously expected Nov. 1, 2026)","source1Label":"Wyndham Hotels & Resorts Development — Recent Hotel Openings, listing 'Wyndham Garden Inn Opens Doors To Sartell This December' (Oct. 27, 2026)","source1Url":"https://development.wyndhamhotels.com/new-hotel-openings/","source2Label":"St. Cloud Times — New Wyndham Garden Hotel set to open in November in Sartell (Sept. 1, 2026)","source2Url":"https://www.sctimes.com/story/money/business/2026/09/01/new-wyndham-garden-hotel-in-sartell-pairs-with-more-growth-in-region/91563891007/"},{"name":"CentraCare Sauk Crossing & Healthcare Hub Growth","category":"Healthcare","status":"Recently opened","what":"CentraCare opened its $194 million Plaza campus expansion on June 29, 2026 — a 225,000 sq ft expansion with orthopedics, neurosciences/neurology, a 60,000 sq ft rehabilitation center, six new operating rooms including a hybrid OR, and MedSpa and Midsota Plastic Surgery space. Construction began in 2024.","locationLabel":"CentraCare Plaza, St. Cloud","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"$194 million; 225,000 sq ft","developer":"","timeline":"Opened June 29, 2026","source1Label":"Minnesota Business","source1Url":"https://minnesotabusiness.com/2026/06/10/194m-plaza-upgrade-advances-centracares-growth-strategy/","source2Label":null,"source2Url":null},{"name":"Elm Ridge Apartments","category":"Housing","status":"Planned","what":"Center City Housing Corporation will build 40 efficiency apartments in St. Cloud for households experiencing homelessness who have a disability or are age 65 or older. All 40 units will have Housing Support rental assistance from Stearns County. The development will include community space, a 24-hour front desk and other supportive features, and is located in the West End neighborhood of St. Cloud, according to Minnesota Housing. The funding comes through the federal HOME American Rescue Plan (HOME ARP) Program, as a 15-year deferred loan; the Minnesota Housing board approved the selection on August 27, 2026.","locationLabel":"West End neighborhood, St. Cloud","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"$17.9 million HOME ARP award · 40 efficiency apartments","developer":"Center City Housing Corporation","timeline":"Minnesota Housing board approved funding Aug. 27, 2026","source1Label":"Minnesota Housing — via EIN Presswire, Sept. 25, 2026, funding for 72 supportive housing units","source1Url":"https://fda.einnews.com/pr_news/945216781/minnesota-housing-awards-funding-to-create-72-supportive-housing-units","source2Label":null,"source2Url":null},{"name":"Fire Station 6 and Training Facility","category":"Civic","status":"Under construction","what":"New City of St. Cloud fire station and live-burn training facility to serve current and planned growth in southwest St. Cloud, at 33rd Street South and County Road 74. Voters approved the fire referendum on Nov. 5, 2024 authorizing up to $43,500,000 in bonds. The Planning Commission approved construction on Nov. 13, 2025. On May 18, 2026 the City Council was asked to award Bid Package #1 for Phase 1 — $19,866,258 in bids, with Phase 1 estimated at $32,400,000, Phase 2 at $4,600,000, building total $37,000,000 plus $6,500,000 for apparatus and equipment. The city's Q3 2026 report says a groundbreaking ceremony was held August 31, construction officially broke ground in September, and footings and foundations were being poured.","locationLabel":"33rd Street South & County Road 74, southwest St. Cloud","address":"33rd St & County Road 74","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"$43.5 million referendum total · $37 million facility/building · $6.5 million apparatus & equipment","developer":"City of St. Cloud · ICS, construction manager","timeline":"Groundbreaking ceremony Aug. 31, 2026 · Construction broke ground September 2026 · Substantial completion Nov. 2027 (per May 18, 2026 council memo)","source1Label":"City of St. Cloud City Council agenda item, May 18, 2026 — Fire Station 6 bid award","source1Url":"https://sws.stcloudcity.com/agenda/viewpdfattach.aspx?from=view&agtype=CityC&mtgid=2125&agid=23473&atid=37247&dates=&action=","source2Label":"City of St. Cloud Q3 2026 Report — Fire Station 6 groundbreaking","source2Url":"https://ci.stcloud.mn.us/DocumentCenter/View/33148/2026-Q3-Full-Report"},{"name":"Grow One Cannabis Cultivation Facility — 12 McLeland Road","category":"Industrial","status":"Proposed","what":"Grow One, LLC, based in Waite Park, looks to purchase the vacant former Fingerhut / CompuCredit call center at 12 McLeland Road for an indoor cannabis cultivation facility. A proposed entertainment center at the site did not come to fruition, and owner Trantina Properties requested rezoning the property back from commercial to industrial. The St. Cloud Planning Commission unanimously voted in favor of the rezoning on Feb. 10, 2026, and on Feb. 23 the City Council unanimously approved scheduling a March 9 public hearing on the change. According to planning commission documents and a St. Cloud State University economic impact analysis cited by the St. Cloud Times, renovations could cost nearly $6.1 million, and the project would directly create at least 85 full-time jobs at an average wage of about $63,000 if it comes to fruition.","locationLabel":"12 McLeland Road, St. Cloud","address":"12 McLeland Road","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"Renovations nearly $6.1 million · At least 85 full-time jobs proposed","developer":"Grow One, LLC","timeline":"Planning Commission recommended rezoning Feb. 10, 2026 · City Council public hearing scheduled March 9, 2026","source1Label":"St. Cloud Times — Feb. 24, 2026, zoning hearing set for cannabis business property","source1Url":"https://www.sctimes.com/story/news/politics/2026/02/24/public-hearing-set-for-proposed-cannabis-cultivation-site-in-st-cloud/88841900007/","source2Label":"Finance & Commerce — Cannabis facility proposed for St. Cloud industrial site","source2Url":"https://finance-commerce.com/2026/02/st-cloud-cannabis-cultivation-facility-mcleland-road/"},{"name":"Herb Brooks National Hockey Center — Ice Plant & Rink Upgrade","category":"Sports & Entertainment","status":"Recently opened","what":"Updates to the Herb Brooks National Hockey Center were completed on time and under budget, with a ribbon cutting held Oct. 1, 2026. The $11 million project upgraded the ice rink cooling plant for the first time since the building opened in 1989, modified both ice sheets to new dimensions (main rink now 200 feet by 94 feet), replaced dasher boards and spectator netting, installed new LED lighting in both rinks, and completed temperature-control and HVAC upgrades. The facility was ready for home hockey games Oct. 9-10, 2026.","locationLabel":"Herb Brooks National Hockey Center, St. Cloud State University, St. Cloud","address":"","city":"St. Cloud","state":"MN","lat":45.54672,"lng":-94.15242,"costSize":"$11 million project","developer":"St. Cloud State University · Breitbach Construction Co. / JLG Architects","timeline":"Completed Oct. 1, 2026; home games resumed Oct. 9-10, 2026","source1Label":"St. Cloud State TODAY — HBNHC updates completed on time, under budget (Oct. 2, 2026)","source1Url":"https://today.stcloudstate.edu/2026/10/02/herb-brooks-national-hockey-center-updates-completed-on-time-within-budget-by-local-workforce/","source2Label":"Daily St. Cloud — UMD blanked St. Cloud State 4-0 Friday (Nov. 14, 2026)","source2Url":"https://dailystcloud.com/mn/st-cloud/news/2026-11-14/husky-hockey"},{"name":"Lake George Lot Redevelopment — City Hall Site","category":"Housing","status":"Proposed","what":"On Nov. 4, 2026 the St. Cloud Economic Development Authority voted to recommend moving forward with Minneapolis-based Doyenne Development for the vacant 3.27-acre city lot at 1201 7th Street South, between City Hall and Lake George. Doyenne's preliminary proposal includes 71 residential units and a commercial building overlooking the lake. No commercial tenant has been confirmed. The recommendation is not final approval; the city could enter up to six months of exclusive discussions with the developer before a final proposal is considered, and the site must be rezoned before the plan moves forward.","locationLabel":"1201 7th Street South, between City Hall and Lake George, St. Cloud","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"3.27 acres; 71 residential units plus commercial building","developer":"Doyenne Development","timeline":"Up to six months of exclusive discussions; no construction timeline confirmed","source1Label":"MN Newswire — St. Cloud moves closer to major downtown development (Nov. 2026)","source1Url":"https://www.mnnewswire.com/news/WmM2QU9BL1hSN3hmOGZROGQ5N0k2QT09","source2Label":"Wisevoter — EDA Weighs Developer for Vacant 7th Street Lot (Nov. 4, 2026)","source2Url":"https://wisevoter.com/world/us/mn/saint-cloud/2026/11/04/st-cloud-eda-developer-vacant-7th-street-lot"},{"name":"Major Downtown Development Near City Hall and Lake George","category":"Housing","status":"Proposed","what":"Redevelopment of vacant property near City Hall and Lake George into a combination of housing and commercial space.","locationLabel":"Vacant property near City Hall and Lake George, downtown","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"","developer":"","timeline":"","source1Label":"St. Cloud moves closer to major downtown development as new housing and business opportunities take shape","source1Url":"https://www.mnnewswire.com/news/WmM2QU9BL1hSN3hmOGZROGQ5N0k2QT09","source2Label":null,"source2Url":null},{"name":"Maui's Indoor Theme Park","category":"Sports & Entertainment","status":"Planned","what":"Jester FEC is converting the former Macy's at Crossroads Center into Maui's Indoor Theme Park, its second location after Owensboro, KY. Signs are now up at the former Macy's proclaiming 'coming soon.' No opening date has been announced; extensive conversion work is still required.","locationLabel":"Former Macy's, Crossroads Center, St. Cloud","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"","developer":"Jester FEC","timeline":"No opening date announced","source1Label":"Amusements and Attractions","source1Url":"https://www.amusementsandattractions.com/amusements/news/second-mauis-indoor-theme-park-set-for-minnesota","source2Label":null,"source2Url":null},{"name":"Pan Park Neighborhood Improvements — Phase 5","category":"Roads","status":"Under construction","what":"Neighborhood revitalization / street and utility reconstruction in St. Cloud's Pan Park neighborhood, including reconstruction of streets, curb and gutter, sidewalk, alleys, sanitary sewer, water main and storm drain on 26th through 29th Avenues from 11th to 12th Street North, 28th and 29th Avenues from 10th to 12th Street North, and 10th and 11th Street North from 27th to 29th Avenues. The City Council awarded the project to LaTour Construction Inc. as general contractor. This is Phase 5, continuing phases completed in 2018, 2019, 2024 and 2025; a final phase is programmed for 2027. Total cost was estimated in council documents at $7,100,627, with about $1,822,253 in assessments and $5,278,374 city cost.","locationLabel":"Pan Park neighborhood — 26th to 29th Avenues North and 10th to 12th Streets North, St. Cloud","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"$7,100,627 total estimated cost","developer":"City of St. Cloud · LaTour Construction Inc., general contractor","timeline":"Estimated start May 4, 2026 · Utility work completion end of August 2026 · Street reconstruction end of October 2026 · Final completion May 2027","source1Label":"City of St. Cloud — Pan Park Phase 5 Construction Review Newsletter, April 2026","source1Url":"https://www.ci.stcloud.mn.us/DocumentCenter/View/32110/Newsletter-1---Pan-Park-Ph5-PDF?bidId=","source2Label":"City of St. Cloud City Council agenda item, March 9, 2026 — Pan Park Phase 5 plans and bids","source2Url":"https://sws.stcloudcity.com/agenda/viewpdfattach.aspx?from=view&agtype=CityC&mtgid=2120&agid=23203&atid=36827&dates=&action="},{"name":"SCTCC Aircraft Maintenance Technician Hangar — Sky Central Airport","category":"Other","status":"Under construction","what":"Construction starts in November 2026 on the St. Cloud Technical & Community College Aircraft Maintenance Technician Program base at St. Cloud Sky Central Airport, with college classes to begin in fall 2027. The airport's updated plan also lists general aviation apron reconstruction finishing in spring 2027, a new 20,000-gallon Jet-A fuel tank next spring, a new Instrument Landing System for Runway 31, and two new terminal restrooms by fall 2027.","locationLabel":"St. Cloud Sky Central Airport, St. Cloud","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"","developer":"St. Cloud Technical & Community College","timeline":"Construction starts November 2026; classes begin fall 2027","source1Label":"Daily St. Cloud — St. Cloud Sky Central Airport sets new goals after finishing its 2023 plan (Nov. 12, 2026)","source1Url":"http://dailystcloud.com/mn/st-cloud/news/2026-11-12/airport-strategic-plan","source2Label":null,"source2Url":null},{"name":"St Cloud Municipal Athletic Complex Locker Room Addition","category":"Sports & Entertainment","status":"Planned","what":"Construction of a two-level addition to the existing MAC arena, including three locker rooms and a dryland training facility.","locationLabel":"St. Cloud Municipal Athletic Complex","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"Approximately 14,000 square feet","developer":"","timeline":"","source1Label":"St Cloud Municipal Athletic Complex Locker Room Addition","source1Url":"https://www.highergov.com/sl/contract-opportunity/mn-st-cloud-municipal-athletic-complex-lock-39118167/","source2Label":null,"source2Url":null},{"name":"St. Cloud Amtrak ADA Station Renovation","category":"Transit","status":"Planned","what":"Site work, paving and renovation of a transportation facility, including new ADA-compliant concrete paving for three ADA parking spaces and removal of approximately 800 feet of existing asphalt platform and paving.","locationLabel":"In St. Cloud, MN","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"","developer":"","timeline":"Firm timeline for construction has not been determined","source1Label":"SCD - St Cloud, MN Amtrak ADA Station Renovation","source1Url":"https://projects.constructconnect.com/details/6460363-scd-st-cloud-mn-amtrak-ada-station-renovation&find_loc=minnesota-56304","source2Label":null,"source2Url":null},{"name":"St. Cloud Armory Renovation","category":"Civic","status":"Planned","what":"Renovation of the St. Cloud Armory.","locationLabel":"In St. Cloud, MN","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"$4.5 million","developer":"","timeline":"","source1Label":"House Approves Bonding Bill with Local Projects for St. Cloud and Waite Park","source1Url":"https://www.house.mn.gov/members/profile/news/15424/33292","source2Label":null,"source2Url":null},{"name":"St. Cloud Mississippi Riverwalk Connection","category":"Other","status":"Planned","what":"On Nov. 16, 2026 the St. Cloud City Council considered a revised resolution authorizing the city to act as legal sponsor and enter into agreements for the Minnesota DEED Special Appropriation Award for the Mississippi Riverwalk Connection Project, plus a professional services agreement with Confluence for design, bidding and construction-related services totaling $878,000. The city received a $3,000,000 state award in July 2026 toward a total project cost estimate of $6,300,000. The project will create a continuous riverfront connection along the Mississippi between St. Cloud Hospital, downtown and SCSU, including grading, trail and pathway construction, lighting, landscaping, riverbank stabilization and shoreline restoration.","locationLabel":"Downtown St. Cloud riverfront, between St. Cloud Hospital, downtown and St. Cloud State University","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"$6,300,000 total project cost; $3,000,000 state award; $878,000 Confluence design contract","developer":"","timeline":"Construction anticipated late 2027 to 2028","source1Label":"City of St. Cloud Council Agenda — St. Cloud Mississippi Riverwalk Connection Project (Nov. 16, 2026)","source1Url":"https://sws.stcloudcity.com/agenda/viewpdfattach.aspx?from=view&agtype=CityC&mtgid=2137&agid=23986&atid=39265&dates=&action=","source2Label":"Develop St. Cloud — Connecting St. Cloud: From Downtown to the Mississippi River (Aug. 27, 2026)","source2Url":"https://www.developstcloud.com/news-and-media/latest-news/p/item/68959/connecting-st-cloud-from-downtown-to-the-mississippi-river"},{"name":"St. Cloud Prison Renovations","category":"Other","status":"Planned","what":"Renovations at the St. Cloud Prison.","locationLabel":"In St. Cloud, MN","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"$18 million","developer":"","timeline":"","source1Label":"House Approves Bonding Bill with Local Projects for St. Cloud and Waite Park","source1Url":"https://www.house.mn.gov/members/profile/news/15424/33292","source2Label":null,"source2Url":null},{"name":"Stearns County Justice Center","category":"Civic","status":"Under construction","what":"County Highway 134 between County Highway 75 and Cypress Road in St. Cloud reopened on Nov. 16, 2026 after a roughly three-week closure that began in late October. Crews installed sanitary sewer and watermain lines along the closed section to serve the new Stearns County Justice Center, and the work was completed on schedule by mid-November.","locationLabel":"County Highway 134 between County Highway 75 and Cypress Road, St. Cloud","address":"","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"","developer":"","timeline":"Utility work completed and road reopened Nov. 16, 2026","source1Label":"Wisevoter — Stearns County Reopens Highway 134 in St. Cloud (Nov. 16, 2026)","source1Url":"https://wisevoter.com/world/us/mn/saint-cloud/2026/11/16/stearns-county-reopens-highway-134-st-cloud","source2Label":null,"source2Url":null},{"name":"The Flats on 74th","category":"Housing","status":"Planned","what":"A 244-unit market-rate apartment development approved by the St. Cloud City Council on July 6, 2026. The project at 3125 and 3143 County Road 74 would create 244 one- and two-bedroom housing units spread across five buildings, according to a staff memo by Community Development Director Matt Glaesman and Senior Planner Dave Broxmeyer. The two parcels are expected to be split into four lots in a 46-acre planned unit development that would also keep the door open for future commercial projects. The proposal passed 6-0, with Councilmember Mark Johnson abstaining. St. Cloud's vacancy rate was cited at 1.5%.","locationLabel":"3125 and 3143 County Road 74, St. Cloud","address":"3125 and 3143 County Road 74","city":"St. Cloud","state":"MN","lat":null,"lng":null,"costSize":"244 units · 5 buildings · 46-acre planned unit development","developer":"Kuepers Construction","timeline":"City Council approved July 6, 2026","source1Label":"St. Cloud Times — July 7, 2026, St. Cloud approves 244 new apartments","source1Url":"https://www.sctimes.com/story/news/2026/07/07/st-cloud-approves-244-new-apartments-to-address-housing-shortage/90831558007/","source2Label":"Finance & Commerce — St. Cloud approves 244-unit apartment development","source2Url":"https://finance-commerce.com/2026/07/st-cloud-244-unit-apartment-development-county-road-74/"},{"name":"Industries West Plat 6","category":"Industrial","status":"Proposed","what":"Preliminary and final plat by Primewest LLC for a 16-acre industrial parcel in the I-1 Light Industrial District near Julep Road and Highway 23, proposed to be separated into one lot and three outlots, with a street extension and cul-de-sac. On Nov. 9, 2026, the Waite Park Planning Commission unanimously recommended approval. The plat awaits MnDOT review; City Council is to consider the final plat on December 7, 2026. No tenant, building size, or construction cost was stated in the sources checked.","locationLabel":"Near Julep Road and Highway 23, Waite Park","address":"","city":"Waite Park","state":"MN","lat":null,"lng":null,"costSize":"","developer":"","timeline":"City Council consideration Dec. 7, 2026","source1Label":"MyTownView — Waite Park Plan Commission, Nov. 9, 2026","source1Url":"https://mytownview.com/minnesota/stearns/waite-park/meetings/9260-plan-commission-2026-11-09","source2Label":null,"source2Url":null},{"name":"Metro Bus Western Transit Center","category":"Transit","status":"Under construction","what":"Construction of St. Cloud Metro Bus's second transit hub at 441 Second Ave. S. in Waite Park is progressing: framing of the transit structure has been constructed, and concrete and asphalt were being laid in the week of Nov. 19, 2026, with interior work to follow through the winter. The facility will accommodate up to 16 buses per hour and support Metro Bus Forward route and service improvements.","locationLabel":"441 Second Ave. S., Waite Park","address":"","city":"Waite Park","state":"MN","lat":null,"lng":null,"costSize":"Accommodates up to 16 buses per hour","developer":"","timeline":"Expected to open in the 2nd or 3rd quarter of 2027","source1Label":"WJON / Granite City Sports — Metro Bus West Transit Center Construction Progress In Waite Park (Nov. 19, 2026)","source1Url":"https://1390granitecitysports.com/ixp/67/p/metro-bus-west-transit-center/","source2Label":"Finance & Commerce — St. Cloud Metro Bus builds new transit hub in Waite Park (Nov. 12, 2026)","source2Url":"https://finance-commerce.com/2026/11/st-cloud-metro-bus-waite-park-transit-hub/"},{"name":"Quarry Amphitheater in Waite Park","category":"Sports & Entertainment","status":"Planned","what":"An amphitheater project at the quarry in Waite Park.","locationLabel":"Quarry","address":"","city":"Waite Park","state":"MN","lat":null,"lng":null,"costSize":"$5 million","developer":"","timeline":"","source1Label":"House Approves Bonding Bill with Local Projects for St. Cloud and Waite Park","source1Url":"https://www.house.mn.gov/members/profile/news/15424/33292","source2Label":null,"source2Url":null},{"name":"Waite Park Government Center","category":"Civic","status":"Recently opened","what":"Waite Park's renovated 80,000-square-foot government center reopened on Nov. 20, 2026, bringing the city's administration, fire and police departments together under one roof, with a large multi-use space for training rooms, council meetings and events. The $25 million project was funded in part through a voter-approved sales tax referendum in 2023, and construction began in May 2025. City offices were closed Nov. 18-19 for the move, and a community open house is planned for early spring.","locationLabel":"19 13th Ave. S., Waite Park","address":"","city":"Waite Park","state":"MN","lat":null,"lng":null,"costSize":"$25 million; 80,000 square feet","developer":"","timeline":"Reopened Nov. 20, 2026","source1Label":"Finance & Commerce — Renovated government center reopening soon in Waite Park (Nov. 2026)","source1Url":"https://finance-commerce.com/2026/11/waite-park-government-center-opens-25-million-project/","source2Label":"City of Waite Park — Inside Waite Park newsletter, November 2026","source2Url":"https://mailchi.mp/ci.waitepark.mn.us/newsletter-november-2026"}];
+var STREETVIEW_KEY = '';
+var API_BASE = 'https://api.whatsbeingbuiltapp.com';
+
+/* Street View — inactive while STREETVIEW_KEY is empty (cards render exactly as before).
+   When a key is set, projects with coordinates are checked via the free metadata
+   endpoint first; a photo is shown only when Google reports coverage (status OK). */
+var svMetaCache = {};
+function svHasCoords(p){ return !!(p && typeof p.lat==='number' && typeof p.lng==='number' && isFinite(p.lat) && isFinite(p.lng)); }
+function svCacheKey(lat,lng){ return lat.toFixed(6)+','+lng.toFixed(6); }
+function svCheck(lat,lng){
+  return new Promise(function(resolve){
+    if(!STREETVIEW_KEY || typeof lat!=='number' || typeof lng!=='number'){ resolve(false); return; }
+    var k = svCacheKey(lat,lng);
+    if(Object.prototype.hasOwnProperty.call(svMetaCache,k)){
+      var v = svMetaCache[k];
+      if(v && typeof v.then==='function'){ v.then(resolve); } else { resolve(!!v); }
+      return;
+    }
+    var url = 'https://maps.googleapis.com/maps/api/streetview/metadata?location='+lat+','+lng+'&key='+encodeURIComponent(STREETVIEW_KEY);
+    var prom;
+    try{
+      prom = fetch(url).then(function(r){ return r.json(); }).then(function(data){ return !!(data && data.status==='OK'); }).catch(function(){ return false; }).then(function(ok){ svMetaCache[k]=ok; return ok; });
+    }catch(e){ svMetaCache[k]=false; resolve(false); return; }
+    svMetaCache[k]=prom;
+    prom.then(resolve);
+  });
+}
+function svImageUrl(lat,lng,w,h){
+  return 'https://maps.googleapis.com/maps/api/streetview?size='+w+'x'+h+'&location='+lat+','+lng+'&fov=80&key='+encodeURIComponent(STREETVIEW_KEY);
+}
+function hydrateStreetViewPhotos(root){
+  if(!STREETVIEW_KEY || !root || !root.querySelectorAll) return;
+  var nodes = [];
+  root.querySelectorAll('.sv-photo[data-sv]').forEach(function(el){ nodes.push({el:el, idx:parseInt(el.getAttribute('data-sv'),10), w:640, h:360}); });
+  root.querySelectorAll('.sheet-photo[data-sv]').forEach(function(el){ nodes.push({el:el, idx:parseInt(el.getAttribute('data-sv'),10), w:800, h:450}); });
+  nodes.forEach(function(item){
+    var p = PROJECTS[item.idx];
+    if(!svHasCoords(p)) return;
+    if(item.el.getAttribute('data-sv-loading')) return;
+    item.el.setAttribute('data-sv-loading','1');
+    svCheck(p.lat,p.lng).then(function(ok){
+      if(!ok) return;
+      if(!item.el.isConnected) return;
+      if(item.el.querySelector('img')) return;
+      var img = document.createElement('img');
+      img.src = svImageUrl(p.lat,p.lng,item.w,item.h);
+      img.alt = 'Google Street View near '+(p.locationLabel||p.name||'this project');
+      img.loading = 'lazy';
+      img.width = item.w;
+      img.height = item.h;
+      item.el.appendChild(img);
+      item.el.hidden = false;
+    }).catch(function(){});
+  });
+}
+
+function normKey(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+function stateOf(p){ return (p && p.state) ? p.state : 'MN'; }
+function computePinned(){ return PROJECTS.filter(function(p){ return typeof p.lat==='number' && typeof p.lng==='number'; }); }
+function computeCities(){
+  var counts = {};
+  PROJECTS.forEach(function(p){ counts[p.city] = (counts[p.city]||0)+1; });
+  var names = Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a] || (a<b?-1:1); });
+  return names.map(function(n){ return {name:n, count:counts[n]}; });
+}
+var PINNED = computePinned();
+var CITIES = computeCities();
+function refreshDerived(){
+  PINNED = computePinned();
+  CITIES = computeCities();
+  if(!CITIES.some(function(c){return normKey(c.name)===normKey(activeCity);})){
+    var fb = null;
+    CITIES.forEach(function(c){ if(normKey(c.name)==='st. cloud') fb = c; });
+    activeCity = fb ? fb.name : (CITIES.length ? CITIES[0].name : 'St. Cloud');
+  }
+}
+function findProjectIndex(p){
+  var key = normKey(p.name)+'|'+normKey(p.city);
+  for(var i=0;i<PROJECTS.length;i++){ if(normKey(PROJECTS[i].name)+'|'+normKey(PROJECTS[i].city)===key) return i; }
+  return -1;
+}
+function ensureProjectIndex(p){
+  var idx = findProjectIndex(p);
+  if(idx!==-1) return idx;
+  PROJECTS.push(p); refreshDerived(); renderChips(); renderFeed(); renderMap(); renderExplore();
+  return PROJECTS.length-1;
+}
+/* One town at a time: the feed only ever holds the town being viewed.
+   On open that's the last-viewed town; first run falls back to the St. Cloud area. */
+var activeCity = 'St. Cloud';
+try{
+  var savedCity = localStorage.getItem('wbb-city');
+  if(savedCity && savedCity!=='All' && CITIES.some(function(c){return c.name===savedCity})) activeCity = savedCity;
+  else if(!CITIES.some(function(c){return c.name===activeCity})) activeCity = CITIES.length ? CITIES[0].name : 'St. Cloud';
+}catch(e){}
+/* Previous searches — towns that were viewed before, filed in the drawer, most recent first. */
+var townHistory = [];
+try{ var savedHist = JSON.parse(localStorage.getItem('wbb-history')||'[]'); if(Array.isArray(savedHist)) townHistory = savedHist.filter(function(x){ return typeof x==='string' && x; }); }catch(e){}
+function saveHistory(){ try{ localStorage.setItem('wbb-history', JSON.stringify(townHistory.slice(0,12))); }catch(e){} }
+function archiveTown(nextCity){
+  if(activeCity && normKey(activeCity)!==normKey(nextCity)){
+    townHistory = [activeCity].concat(townHistory.filter(function(h){ return normKey(h)!==normKey(activeCity) && normKey(h)!==normKey(nextCity); }));
+  } else {
+    townHistory = townHistory.filter(function(h){ return normKey(h)!==normKey(nextCity); });
+  }
+  saveHistory();
+}
+
+function statusClass(s){
+  if(s==='Under construction') return 'pill-under';
+  if(s==='Planned') return 'pill-planned';
+  if(s==='Proposed') return 'pill-proposed';
+  if(s==='Recently opened') return 'pill-open';
+  if(s==='Opening soon') return 'pill-soon';
+  return 'pill-planned';
+}
+function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); }
+
+/* The old city chips are gone — every town that isn't on screen lives here,
+   in the drawer's Previous searches list, most recently viewed first. */
+function orderedOtherTowns(){
+  var names = CITIES.map(function(c){ return c.name; }).filter(function(n){ return normKey(n)!==normKey(activeCity); });
+  var ordered = [];
+  townHistory.forEach(function(h){
+    names.forEach(function(n){ if(normKey(n)===normKey(h) && ordered.indexOf(n)===-1) ordered.push(n); });
+  });
+  names.forEach(function(n){ if(ordered.indexOf(n)===-1) ordered.push(n); });
+  return ordered;
+}
+function renderHistory(){
+  var el = document.getElementById('historyList');
+  if(!el) return;
+  var others = orderedOtherTowns();
+  if(!others.length){
+    el.innerHTML = '<p class="history-empty">Nothing filed away yet. Search a new town and the one you were looking at lands here.</p>';
+    return;
+  }
+  el.innerHTML = others.map(function(name){
+    var sample = null;
+    PROJECTS.forEach(function(p){ if(p.city===name && !sample) sample = p; });
+    var label = name + (sample ? ', ' + stateOf(sample) : '');
+    return '<button class="history-item" data-city="'+esc(name)+'">'+esc(label)+'<small>'+countForCity(name)+'</small><span class="chev">›</span></button>';
+  }).join('');
+  el.querySelectorAll('.history-item').forEach(function(btn){
+    btn.addEventListener('click', function(){ showArea(btn.getAttribute('data-city'), null); });
+  });
+}
+function renderChips(){ renderHistory(); }
+
+var grid = document.getElementById('projectGrid');
+var searchInput = document.getElementById('searchInput');
+var resultLine = document.getElementById('resultLine');
+var noResults = document.getElementById('noResults');
+var defaultNoResultsHTML = noResults.innerHTML;
+
+/* Projects feed collapse — three cards up front, the rest behind
+   "See More Results". A new town or a new search starts collapsed again. */
+var feedExpanded = false;
+var feedCtxKey = null;
+var feedMoreWrap = document.getElementById('feedMoreWrap');
+var feedMoreBtn = document.getElementById('feedMoreBtn');
+if(feedMoreBtn) feedMoreBtn.addEventListener('click', function(){ feedExpanded = !feedExpanded; renderFeed(); });
+
+/* "Currently displaying [Town], [ST]" — the quiet line under each panel's
+   town search box. Both panels show the same current town, and every town
+   switch re-renders the feed, so updating both lines here keeps them live. */
+function currentTownLabel(){
+  var sample = null;
+  PROJECTS.forEach(function(p){ if(normKey(p.city)===normKey(activeCity) && !sample) sample = p; });
+  return activeCity + (sample ? ', ' + stateOf(sample) : '');
+}
+function updateDisplayLines(){
+  var label = 'Currently displaying <b>' + esc(currentTownLabel()) + '</b>';
+  var a = document.getElementById('displayLine'); if(a) a.innerHTML = label;
+  var b = document.getElementById('exploreDisplayLine'); if(b) b.innerHTML = label;
+}
+
+function filtered(){
+  var q = (searchInput.value||'').trim().toLowerCase();
+  return PROJECTS.filter(function(p){
+    if(normKey(p.city)!==normKey(activeCity)) return false;
+    if(!q) return true;
+    var hay = (p.name+' '+p.what+' '+p.locationLabel+' '+(p.address||'')+' '+p.city+' '+(p.state||'')+' '+((typeof STATE_ABBRS!=='undefined' && STATE_ABBRS[p.state])||'')+' '+p.category+' '+(p.developer||'')+' '+p.status).toLowerCase();
+    return q.split(/\s+/).every(function(tok){ return hay.indexOf(tok)!==-1; });
+  });
+}
+/* One card builder for every project list — the Projects feed and Explore
+   render the exact same cards, and tapping one opens the same detail sheet. */
+function cardHTML(p){
+  var idx = PROJECTS.indexOf(p);
+  return '<button class="card" data-idx="'+idx+'">'
+    +(STREETVIEW_KEY && svHasCoords(p) ? '<div class="sv-photo" data-sv="'+idx+'" hidden></div>' : '')
+    +'<div class="card-top"><span class="pill '+statusClass(p.status)+'">'+esc(p.status)+'</span><span class="cat">'+esc(p.category)+' · '+esc(p.city)+', '+esc(stateOf(p))+'</span></div>'
+    +'<h3>'+esc(p.name)+'</h3>'
+    +'<div class="loc">📍 '+esc(p.locationLabel)+'</div>'
+    +'<p class="desc">'+esc(p.what)+'</p>'
+    +((p.costSize||p.timeline) ? '<div class="meta">'
+      +(p.costSize ? '<div><span>Size / cost</span>'+esc(p.costSize)+'</div>' : '')
+      +(p.timeline ? '<div><span>Timeline</span>'+esc(p.timeline)+'</div>' : '')
+      +'</div>' : '')
+    +'<div class="card-foot"><span>'+(p.source2Url?'2 sources':'1 source')+' linked</span><span>Details →</span></div>'
+    +'</button>';
+}
+function bindCards(root){
+  if(!root) return;
+  root.querySelectorAll('.card').forEach(function(card){
+    card.addEventListener('click', function(){ openDetail(parseInt(card.getAttribute('data-idx'),10)); });
+  });
+}
+/* Fun facts — construction/building themed. One shows in the
+   nothing-found empty state (picked at random each render), and one
+   rotates every ~10 seconds under the dirt-pile sentence while a
+   town research is running. */
+var FUN_FACTS = [
+  "The Great Pyramid of Giza was the tallest thing humans ever built for more than 3,800 years.",
+  "Concrete is the most-used material on Earth. Only water gets used more.",
+  "The Empire State Building went up in just 410 days. Finished early, too.",
+  "There's enough concrete in the Hoover Dam to pave a two-lane highway from San Francisco to New York.",
+  "The first skyscraper, built in Chicago in 1885, was only 10 stories tall. It still counted.",
+  "The dome on Rome's Pantheon is still the largest unreinforced concrete dome in the world. It's about 2,000 years old.",
+  "The Eiffel Tower grows about 15 centimeters taller in the summer. The iron expands in the heat.",
+  "The steel cables in the Golden Gate Bridge hold about 80,000 miles of wire. That's enough to circle the Earth three times.",
+  "The Sydney Opera House took 14 years to build and cost about 14 times the original estimate.",
+  "Hong Kong still builds high-rise scaffolding out of bamboo.",
+  "The word 'skyscraper' used to be a sailing term. It meant the tallest sail on a ship.",
+  "One World Trade Center is 1,776 feet tall, counting the spire. That number was not an accident.",
+  "The first concrete street in America was poured in Bellefontaine, Ohio, in 1891. It's still there.",
+  "The Leaning Tower of Pisa took about 199 years to finish. The long pauses in building probably kept it from falling over.",
+  "Residents at the top of the Burj Khalifa can watch the sunset, ride the elevator down, and watch it set again."
+];
+function randomFunFact(){
+  return FUN_FACTS[Math.floor(Math.random()*FUN_FACTS.length)];
+}
+function renderFeed(){
+  var list = filtered();
+  var feedCtx = normKey(activeCity)+'::'+(searchInput.value||'').trim().toLowerCase();
+  if(feedCtx!==feedCtxKey){ feedCtxKey = feedCtx; feedExpanded = false; }
+  var visibleList = (feedExpanded || list.length<=3) ? list : list.slice(0,3);
+  updateDisplayLines();
+  resultLine.textContent = list.length + ' project' + (list.length===1?'':'s') + (searchInput.value.trim() ? ' matching “' + searchInput.value.trim() + '”' : '');
+  if(list.length){ noResults.style.display='none'; }
+  else {
+    noResults.style.display='block';
+    var place = (typeof parsePlaceQuery==='function') ? parsePlaceQuery(searchInput.value) : null;
+    if(place && !researching){
+      if(place.zip){
+        noResults.innerHTML = 'No projects on file for ZIP <b style="color:var(--ink)">'+esc(place.zip)+'</b> yet.<br><br><button class="btn btn-orange" id="researchBtn" type="button">Research this ZIP live →</button>';
+      } else if(areaIsCovered(place)){
+        var cov = areaIsCovered(place);
+        noResults.innerHTML = 'We have projects for <b style="color:var(--ink)">'+esc(cov.city)+', '+esc(stateOf(cov))+'</b> — you\'re looking at a different town right now.<br><br><button class="btn btn-orange" id="researchBtn" type="button">Show '+esc(cov.city)+' projects →</button>';
+      } else {
+        noResults.innerHTML = '<span class="fun-fact-headline">Nothing found, but here\'s a fun fact...</span><span class="fun-fact-body">'+esc(randomFunFact())+'</span>Hit research and we\'ll see what\'s actually being built.<br><br><button class="btn btn-orange" id="researchBtn" type="button">Research '+esc(place.label)+' live →</button>';
+      }
+      var rb = document.getElementById('researchBtn');
+      if(rb) rb.addEventListener('click', function(){
+        var c2 = place.zip ? null : areaIsCovered(place);
+        if(c2) showArea(c2.city, null); else handleExploreSearch('projects');
+      });
+    } else {
+      noResults.innerHTML = defaultNoResultsHTML;
+    }
+  }
+  grid.innerHTML = visibleList.map(cardHTML).join('');
+  bindCards(grid);
+  hydrateStreetViewPhotos(grid);
+  if(feedMoreWrap){
+    if(list.length>3){
+      feedMoreWrap.style.display='flex';
+      if(feedMoreBtn) feedMoreBtn.textContent = feedExpanded ? 'See Fewer Results' : 'See More Results';
+    } else {
+      feedMoreWrap.style.display='none';
+    }
+  }
+}
+searchInput.addEventListener('input', renderFeed);
+
+/* Live research — explore any area in America */
+var researchStatusEl = document.getElementById('researchStatus');
+var researching = false;
+function setResearchStatus(html){
+  /* The same line shows on Projects and on Explore — whichever page the
+     search started from is the one on screen. */
+  var els = [researchStatusEl, document.getElementById('exploreResearchStatus')];
+  els.forEach(function(el){
+    if(!el) return;
+    if(!html){ el.style.display='none'; el.innerHTML=''; return; }
+    el.style.display='block'; el.innerHTML=html;
+  });
+}
+/* Digging scene — the researching state made visible. One SVG, cloned into
+   both panels' status areas (only one panel is ever on screen). The worker
+   digs on a loop while research runs; the dirt pile grows over ~80s and
+   holds. wipeDigger() pauses him to wipe his brow — fired when another
+   search is submitted mid-research and at the start of each retry. */
+var DIGGER_SVG = '<svg viewBox="0 0 260 130" focusable="false" aria-hidden="true">'
+  +'<rect x="0" y="116" width="260" height="14" fill="#E4D2AC"/><rect x="0" y="116" width="260" height="3" fill="#B99B62"/>'
+  +'<g><rect x="22" y="112" width="18" height="4" rx="1" fill="#C24E0E"/><path d="M31 92 L38 112 L24 112 Z" fill="#F06414"/><path d="M27.6 103 L34.4 103 L35.6 107 L26.4 107 Z" fill="#FFFFFF"/></g>'
+  +'<g class="hole"><ellipse cx="170" cy="117" rx="21" ry="5" fill="#6B4A26"/><ellipse cx="170" cy="118" rx="13" ry="3.4" fill="#4A3016"/></g>'
+  +'<g class="pile"><path d="M180 116 Q207 82 234 116 Z" fill="#B0824A"/><path d="M196 116 Q207 92 218 116 Z" fill="#9A6E38"/><circle cx="200" cy="106" r="2.2" fill="#8A6134"/><circle cx="213" cy="100" r="1.8" fill="#8A6134"/><circle cx="207" cy="111" r="1.6" fill="#6B4A26"/></g>'
+  +'<rect x="100" y="88" width="7" height="24" fill="#31435C"/><rect x="113" y="88" width="7" height="24" fill="#31435C"/>'
+  +'<rect x="98" y="111" width="11" height="5" rx="2" fill="#22302A"/><rect x="111" y="111" width="11" height="5" rx="2" fill="#22302A"/>'
+  +'<g class="dig-crew">'
+  +'<path d="M104 60 L126 76" stroke="#A8C93C" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="127" cy="77" r="3.4" fill="#F2BE96"/>'
+  +'<rect x="97" y="52" width="26" height="38" rx="6" fill="#C9E64D"/><rect x="97" y="68" width="26" height="4" fill="#D8DEE2"/>'
+  +'<circle cx="112" cy="40" r="10" fill="#F2BE96"/><circle cx="115.5" cy="40" r="1.4" fill="#22302A"/>'
+  +'<path d="M102 39 A10 10 0 0 1 122 39 Z" fill="#F06414"/><rect x="100" y="37" width="24" height="3.4" rx="1.7" fill="#F06414"/>'
+  +'<g class="sweat"><path d="M128 26 c2 3 2.7 4.5 2.7 6 a2.7 2.7 0 1 1 -5.4 0 c0 -1.5 .7 -3 2.7 -6z" fill="#7FB6D9"/><path d="M135 35 c1.5 2.2 2 3.3 2 4.4 a2 2 0 1 1 -4 0 c0 -1.1 .5 -2.2 2 -4.4z" fill="#7FB6D9"/></g>'
+  +'<g class="wipe-arm"><path d="M121 58 L133 45 L125 35" stroke="#E8912D" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="124" cy="34" r="3.6" fill="#F2BE96"/></g>'
+  +'<g class="dig-arm"><line x1="133" y1="70" x2="158" y2="99" stroke="#8A6134" stroke-width="4" stroke-linecap="round"/><path d="M154 96 L168 104 L163 113 L150 105 Z" fill="#7C848B"/><path d="M121 59 L138 74" stroke="#E8912D" stroke-width="6.5" stroke-linecap="round" fill="none"/><circle cx="139" cy="75" r="3.4" fill="#F2BE96"/><circle class="clod" cx="160" cy="94" r="3.6" fill="#8A6134"/></g>'
+  +'</g></svg>';
+var diggerEls = [];
+['diggerScene','exploreDiggerScene'].forEach(function(id){
+  var el = document.getElementById(id);
+  if(el){ el.innerHTML = DIGGER_SVG; diggerEls.push(el); }
+});
+/* Fun-fact rotation while research runs — one fact at a time under the
+   dirt-pile sentence, a new random fact every ~10 seconds, stopping
+   when the research ends (hideDigger). Both panels share the rotation. */
+var funFactEls = [];
+['funFactLine','exploreFunFactLine'].forEach(function(id){
+  var el = document.getElementById(id);
+  if(el) funFactEls.push(el);
+});
+var funFactTimer = null;
+var lastFunFact = '';
+function renderFunFact(){
+  var fact = randomFunFact();
+  if(fact===lastFunFact && FUN_FACTS.length>1){
+    fact = FUN_FACTS[(FUN_FACTS.indexOf(fact)+1)%FUN_FACTS.length];
+  }
+  lastFunFact = fact;
+  funFactEls.forEach(function(el){
+    el.innerHTML = '<strong>Fun fact:</strong> '+esc(fact);
+    el.hidden = false;
+  });
+}
+function startFunFactRotation(){
+  if(!funFactEls.length) return;
+  renderFunFact();
+  if(funFactTimer) clearInterval(funFactTimer);
+  funFactTimer = setInterval(renderFunFact, 10000);
+}
+function stopFunFactRotation(){
+  if(funFactTimer){ clearInterval(funFactTimer); funFactTimer = null; }
+  funFactEls.forEach(function(el){ el.hidden = true; el.innerHTML=''; });
+}
+var diggerWipeTimer = null;
+function showDigger(){
+  diggerEls.forEach(function(el){
+    el.hidden = false;
+    el.classList.remove('run');
+    void el.offsetWidth; /* restart the dig + pile growth from the top */
+    el.classList.add('run');
+  });
+  startFunFactRotation();
+}
+function hideDigger(){
+  if(diggerWipeTimer){ clearTimeout(diggerWipeTimer); diggerWipeTimer = null; }
+  stopFunFactRotation();
+  diggerEls.forEach(function(el){ el.hidden = true; el.classList.remove('run','wiping'); });
+}
+function wipeDigger(){
+  if(!diggerEls.some(function(el){ return !el.hidden; })) return;
+  diggerEls.forEach(function(el){ el.classList.add('wiping'); });
+  if(diggerWipeTimer) clearTimeout(diggerWipeTimer);
+  diggerWipeTimer = setTimeout(function(){
+    diggerEls.forEach(function(el){ el.classList.remove('wiping'); });
+    diggerWipeTimer = null;
+  }, 1150);
+}
+/* Research generation — submitting a new search mid-research retires the
+   old run: its late callbacks check the generation and stand down. */
+var researchGen = 0;
+var STATE_NAMES = {alabama:'AL',alaska:'AK',arizona:'AZ',arkansas:'AR',california:'CA',colorado:'CO',connecticut:'CT',delaware:'DE','district of columbia':'DC',florida:'FL',georgia:'GA',hawaii:'HI',idaho:'ID',illinois:'IL',indiana:'IN',iowa:'IA',kansas:'KS',kentucky:'KY',louisiana:'LA',maine:'ME',maryland:'MD',massachusetts:'MA',michigan:'MI',minnesota:'MN',mississippi:'MS',missouri:'MO',montana:'MT',nebraska:'NE',nevada:'NV','new hampshire':'NH','new jersey':'NJ','new mexico':'NM','new york':'NY','north carolina':'NC','north dakota':'ND',ohio:'OH',oklahoma:'OK',oregon:'OR',pennsylvania:'PA','rhode island':'RI','south carolina':'SC','south dakota':'SD',tennessee:'TN',texas:'TX',utah:'UT',vermont:'VT',virginia:'VA',washington:'WA','west virginia':'WV',wisconsin:'WI',wyoming:'WY'};
+var STATE_ABBRS = {};
+Object.keys(STATE_NAMES).forEach(function(k){ STATE_ABBRS[STATE_NAMES[k]] = k; });
+function stateAbbrFrom(token){
+  var t = String(token||'').replace(/\./g,'').trim();
+  if(!t) return '';
+  if(/^[A-Za-z]{2}$/.test(t) && STATE_ABBRS[t.toUpperCase()]) return t.toUpperCase();
+  return STATE_NAMES[t.toLowerCase()] || '';
+}
+function titleCase(s){ return s.replace(/\w\S*/g, function(w){ if(/[A-Z]/.test(w.slice(1))) return w; return w.charAt(0).toUpperCase()+w.slice(1).toLowerCase(); }); }
+var NON_PLACE_WORDS = {apartments:1,apartment:1,hotel:1,hotels:1,hospital:1,construction:1,highway:1,clinic:1,school:1,retail:1,housing:1,industrial:1,downtown:1,project:1,projects:1,development:1,theme:1,stadium:1,arena:1,mall:1,warehouse:1};
+function parsePlaceQuery(raw){
+  var q = String(raw||'').trim().replace(/\s+/g,' ');
+  if(!q) return null;
+  if(/^\d{5}(-\d{4})?$/.test(q)) return {zip:q.slice(0,5), label:q.slice(0,5)};
+  var city='', state='';
+  var commaParts = q.split(',').map(function(s){return s.trim();}).filter(Boolean);
+  if(commaParts.length>=2){
+    state = stateAbbrFrom(commaParts[commaParts.length-1]);
+    if(state) city = commaParts.length>2 ? commaParts[0] : commaParts.slice(0,-1).join(', ');
+    else city = commaParts[0];
+  } else {
+    var words = q.split(' ');
+    var matched = false;
+    for(var n=Math.min(3,words.length-1); n>=1 && !matched; n--){
+      var ab = stateAbbrFrom(words.slice(words.length-n).join(' '));
+      if(ab){ state=ab; city=words.slice(0,words.length-n).join(' '); matched=true; }
+    }
+    if(!matched) city = q;
+  }
+  city = city.trim();
+  if(!city || /\d/.test(city)) return null;
+  var cwords = city.toLowerCase().replace(/[^a-z\s.'-]/g,'').split(/\s+/).filter(Boolean);
+  if(!cwords.length || cwords.length>3) return null;
+  for(var i=0;i<cwords.length;i++){ if(NON_PLACE_WORDS[cwords[i]]) return null; }
+  if(!/^[A-Za-z][A-Za-z\s.'-]*$/.test(city)) return null;
+  var prettyCity = titleCase(city).replace(/^St\s/, 'St. ');
+  return {city:prettyCity, state:state, label:prettyCity+(state?', '+state:'')};
+}
+function areaIsCovered(place){
+  if(!place || !place.city) return null;
+  var match = null;
+  PROJECTS.forEach(function(p){
+    if(normKey(p.city)===normKey(place.city) && (!place.state || normKey(stateOf(p))===normKey(place.state))) match = p;
+  });
+  return match;
+}
+function countForCity(cityName){ return PROJECTS.filter(function(p){ return normKey(p.city)===normKey(cityName); }).length; }
+function fetchWithTimeout(url, opts, ms){
+  opts = opts || {};
+  if(typeof AbortController==='undefined' || !window.fetch) return fetch(url, opts);
+  var ctrl = new AbortController(); opts.signal = ctrl.signal;
+  var t = setTimeout(function(){ ctrl.abort(); }, ms);
+  return fetch(url, opts).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
+}
+function postJson(url, body, ms){
+  return fetchWithTimeout(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}, ms).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  });
+}
+function refreshFromServer(){
+  return fetchWithTimeout(API_BASE+'/api/projects', {}, 90000).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(data){
+    if(data && Array.isArray(data.projects) && data.projects.length) applyProjects(data.projects, true);
+    return data;
+  });
+}
+function showArea(cityName, messageHtml){
+  var found = null;
+  CITIES.forEach(function(c){ if(normKey(c.name)===normKey(cityName)) found = c; });
+  if(!found) return;
+  archiveTown(found.name);
+  activeCity = found.name;
+  try{ localStorage.setItem('wbb-city', activeCity); }catch(e){}
+  searchInput.value='';
+  if(exploreSearchInput) exploreSearchInput.value='';
+  setResearchStatus(null);
+  hideDigger();
+  renderChips(); renderFeed(); renderMap();
+  if(messageHtml) setResearchStatus(messageHtml);
+  /* A search that started on Explore stays on Explore — the town still
+     becomes the current town everywhere else. */
+  if(exploreSearchActive){ exploreSearchActive = false; renderExplore(); }
+  else activateTab('projects');
+}
+/* Poll /health until the research server answers. It sleeps when idle
+   (free hosting) and can take a minute or more to wake; any HTTP answer —
+   even an error status — means it's awake. Resolves true if it answered
+   within ~90 seconds, false otherwise (the research attempt still runs;
+   its own long timeout is the backstop). */
+function ensureServerAwake(){
+  var deadline = Date.now()+90000;
+  function ping(){
+    return fetchWithTimeout(API_BASE+'/health', {}, 15000).then(function(){
+      lastServerWarm = Date.now();
+      return true;
+    }).catch(function(){
+      if(Date.now()>=deadline) return false;
+      return new Promise(function(res){ setTimeout(res, 4000); }).then(ping);
+    });
+  }
+  return ping();
+}
+function researchArea(place, payload){
+  if(researching) return;
+  researching = true;
+  var gen = ++researchGen;
+  var label = place.label || place.city || place.zip || '';
+  var baseMsg = '<b style="color:var(--ink);font-size:15px">We\'re digging into this for you.</b><br>We know that dirt pile in '+esc(label)+' has been keeping you up at night. Give us a minute or two — we\'ll sift through the secrets of the universe so you can rest easy.';
+  showDigger();
+  /* Patience budget: a warm research takes ~25–35s, and a cold server needs
+     a wake-up on top of that. Each attempt gets 3 minutes, there are up to
+     4 attempts, and the waits between them grow (8s, 15s, 25s) so a busy
+     spell at the research service has time to clear instead of burning all
+     the retries in a few seconds. */
+  var MAX_ATTEMPTS = 4;
+  var RETRY_DELAYS = [8000, 15000, 25000];
+  var attempts = 0;
+  /* Ends this run — unless a newer search has already taken over, in which
+     case this run stands down quietly and leaves the new run's digger and
+     status line alone. */
+  function endResearch(){
+    if(gen!==researchGen) return;
+    researching = false;
+    hideDigger();
+  }
+  function giveUp(){
+    /* The server keeps working even after this app stops waiting, and a
+       slow research often lands in the cache anyway (it did for Rome, GA:
+       the server finished and saved it while the app showed the busy
+       message). Before declaring failure, pull the server's list and check
+       whether this town's projects are there after all. */
+    return refreshFromServer().catch(function(){}).then(function(){
+      if(gen!==researchGen) return;
+      endResearch();
+      var total = place.city ? countForCity(place.city) : 0;
+      if(total>0 && place.city){
+        showArea(place.city, '✅ <b>Good news — the research for '+esc(label)+' landed after all.</b> Showing its '+total+' project'+(total===1?'':'s')+' below.');
+        return;
+      }
+      exploreSearchActive = false;
+      setResearchStatus('That research took longer than the app could wait, so it stopped waiting. The server may still finish it — if it does, searching '+esc(label)+' again will pull it right up. Nothing was lost.<br><br><button class="btn btn-ghost research-retry-btn" type="button">Try researching '+esc(label)+' again</button>');
+      document.querySelectorAll('.research-retry-btn').forEach(function(b){
+        b.addEventListener('click', function(){ researchArea(place, payload); });
+      });
+    });
+  }
+  function retryOrGiveUp(kind){
+    if(gen!==researchGen) return;
+    if(attempts<MAX_ATTEMPTS){
+      var delay = RETRY_DELAYS[attempts-1] || 25000;
+      var wait = Math.round(delay/1000);
+      setResearchStatus(baseMsg + (kind==='error'
+        ? ' The research service is swamped right now — waiting '+wait+' seconds, then trying again (attempt '+(attempts+1)+' of '+MAX_ATTEMPTS+').'
+        : ' Still working — waiting '+wait+' seconds, then trying again (attempt '+(attempts+1)+' of '+MAX_ATTEMPTS+').'));
+      return new Promise(function(res){ setTimeout(res, delay); }).then(attempt);
+    }
+    return giveUp();
+  }
+  function attempt(){
+    if(gen!==researchGen) return;
+    attempts++;
+    if(attempts>1) wipeDigger(); /* each retry starts with a brow wipe */
+    return postJson(API_BASE+'/api/research', payload, 180000).then(function(data){
+      if(gen!==researchGen) return;
+      var status = data && data.research;
+      if(status==='complete'){
+        var fresh = (data.newProjects||[]).length;
+        var areaCity = (data.area && data.area.city) || place.city || '';
+        var areaState = (data.area && data.area.state) || place.state || '';
+        return refreshFromServer().catch(function(){
+          (data.projects||[]).forEach(function(p){ ensureProjectIndex(p); });
+        }).then(function(){
+          if(gen!==researchGen) return;
+          endResearch();
+          var total = areaCity ? countForCity(areaCity) : 0;
+          var areaLabel = esc(areaCity+(areaState?', '+areaState:''));
+          var msg;
+          if(fresh>0) msg = '✅ <b>Found '+fresh+' new project'+(fresh===1?'':'s')+' in '+areaLabel+'.</b> Showing '+(total||fresh)+' project'+((total||fresh)===1?'':'s')+' for the area below — every one links to its sources.';
+          else if(total>0) msg = '✅ <b>'+areaLabel+' is researched.</b> No brand-new projects this time — showing the '+total+' already on file below.';
+          else msg = '✅ <b>Research complete for '+esc(label)+'.</b> No construction projects with public sources turned up this time — try a nearby larger town.';
+          if(areaCity && total>0) showArea(areaCity, msg);
+          else { setResearchStatus(msg); renderChips(); renderFeed(); renderMap(); renderExplore(); exploreSearchActive = false; }
+        });
+      }
+      if(status==='unavailable'){
+        endResearch();
+        var cached = (data && data.projects) || [];
+        cached.forEach(function(p){ ensureProjectIndex(p); });
+        if(cached.length && place.city) showArea(place.city, 'Showing the '+cached.length+' project'+(cached.length===1?'':'s')+' already on file for '+esc(label)+'.');
+        else { setResearchStatus('Live research isn\'t available right now, and nothing is on file for '+esc(label)+' yet — please try again later.'); exploreSearchActive = false; }
+        return;
+      }
+      /* research === 'error' (the research service is intermittently busy).
+         The response can still carry this town's cached projects — keep them,
+         then retry with a real wait, and check the cache before giving up. */
+      if(data && Array.isArray(data.projects) && data.projects.length){
+        data.projects.forEach(function(p){ ensureProjectIndex(p); });
+      }
+      return retryOrGiveUp('error');
+    }).catch(function(){
+      return retryOrGiveUp('network');
+    });
+  }
+  /* Wake first, research second: if the wake-up rides inside the research
+     request, a cold start (~a minute on free hosting) eats the research
+     budget and the app gives up while the server is still working. Then
+     check the server's cache with fresh eyes — a town already researched
+     (by anyone, or by an earlier slow attempt) shows its projects instead
+     of being sent down the research path again. */
+  setResearchStatus(baseMsg+' First, waking the server up…');
+  ensureServerAwake().then(function(){
+    return refreshFromServer().catch(function(){});
+  }).then(function(){
+    if(gen!==researchGen) return;
+    var covered = place.city ? areaIsCovered(place) : null;
+    if(covered){
+      endResearch();
+      showArea(covered.city, '✅ <b>'+esc(covered.city)+', '+esc(stateOf(covered))+' is already covered.</b> Showing its '+countForCity(covered.city)+' project'+(countForCity(covered.city)===1?'':'s')+' below — no new research needed.');
+      return;
+    }
+    setResearchStatus(baseMsg);
+    attempt();
+  });
+}
+var exploreSearchActive = false;
+function handleExploreSearch(source){
+  var fromExplore = source==='explore';
+  var srcInput = fromExplore ? exploreSearchInput : searchInput;
+  var raw = srcInput ? srcInput.value.trim() : '';
+  if(!raw) return;
+  var place = parsePlaceQuery(raw);
+  if(researching){
+    /* Another search while he's mid-dig: he pauses and wipes the sweat from
+       his brow, then digs into the new one. Retiring the old run is just
+       flipping `researching` off — when the new run starts it bumps the
+       research generation, and the old run's late callbacks stand down.
+       A search that isn't a town leaves the current dig alone. */
+    wipeDigger();
+    if(!place) return;
+    researching = false;
+  }
+  exploreSearchActive = fromExplore;
+  if(!place){
+    if(fromExplore) setResearchStatus('That doesn\'t look like a town. Try “City, ST” — like “Austin, TX”.');
+    return; /* ordinary feed search — live filtering already handles it */
+  }
+  if(place.zip){
+    /* Resolve the ZIP through the identify endpoint (it geocodes), then research by coordinates — the server reverse-geocodes them to a city/state. */
+    setResearchStatus('🔎 <b>Looking up ZIP '+esc(place.zip)+'…</b>');
+    postJson(API_BASE+'/api/identify', {query: place.zip}, 120000).then(function(data){
+      var loc = data && data.location;
+      var nearby = (data && data.projects) || [];
+      if(nearby.length){
+        nearby.forEach(function(p){ ensureProjectIndex(p); });
+        var cityName = nearby[0].city;
+        showArea(cityName, '✅ <b>ZIP '+esc(place.zip)+' is in an area already covered.</b> Showing '+countForCity(cityName)+' project'+(countForCity(cityName)===1?'':'s')+' for '+esc(cityName)+', '+esc(stateOf(nearby[0]))+'.');
+        return;
+      }
+      if(loc && typeof loc.lat==='number' && typeof loc.lng==='number'){
+        researchArea({label:'ZIP '+place.zip, city:''}, {lat: loc.lat, lng: loc.lng});
+      } else {
+        setResearchStatus('Couldn\'t pin down ZIP '+esc(place.zip)+' — try searching the city and state instead, like “Austin, TX”.');
+      }
+    }).catch(function(){
+      setResearchStatus('Couldn\'t look up that ZIP right now — try searching the city and state instead, like “Austin, TX”.');
+    });
+    return;
+  }
+  var covered = areaIsCovered(place);
+  if(covered){
+    showArea(covered.city, '✅ <b>'+esc(covered.city)+', '+esc(stateOf(covered))+' is already covered.</b> Showing its '+countForCity(covered.city)+' project'+(countForCity(covered.city)===1?'':'s')+' below — no new research needed.');
+    return;
+  }
+  /* A phrase that names a known local place or project (e.g. "Lake George") is a feed search, not a new town to research. */
+  var phrase = normKey(raw);
+  var localHit = PROJECTS.some(function(p){ return normKey(p.locationLabel).indexOf(phrase)!==-1 || normKey(p.name).indexOf(phrase)!==-1; });
+  if(localHit){
+    if(fromExplore) setResearchStatus('“'+esc(raw)+'” matches projects already on file — search the town they\'re in and they\'ll show up here, sorted by kind.');
+    else setResearchStatus('Showing the projects on file that match “'+esc(raw)+'” below.');
+    return;
+  }
+  researchArea(place, {city: place.city, state: place.state||''});
+}
+searchInput.addEventListener('keydown', function(e){
+  if(e.key==='Enter'){ e.preventDefault(); handleExploreSearch('projects'); }
+});
+var searchBtn = document.getElementById('searchBtn');
+if(searchBtn) searchBtn.addEventListener('click', function(){ handleExploreSearch('projects'); });
+
+/* Explore — the same projects, sorted by kind. The dropdown re-filters what's
+   already loaded (no server call); only the town search can run live research,
+   and a town searched here becomes the current town everywhere. */
+var EXPLORE_KINDS = {
+  'Dining': ['dining'],
+  'Entertainment': ['entertainment','sports & entertainment','parks & recreation','parks'],
+  'Sports': ['sports','sports & entertainment'],
+  'Government': ['government','civic','civic/religious'],
+  'Retail': ['retail','commercial'],
+  'Housing': ['housing','residential','mixed-use','mixed use']
+};
+function categoryMatchesKind(kind, p){
+  var c = String((p && p.category) || '').trim().toLowerCase();
+  if(kind==='Misc'){
+    /* Misc is everything that matches none of the other kinds. */
+    for(var k in EXPLORE_KINDS){ if(EXPLORE_KINDS[k].indexOf(c)!==-1) return false; }
+    return true;
+  }
+  var arr = EXPLORE_KINDS[kind];
+  return !!arr && arr.indexOf(c)!==-1;
+}
+var exploreSearchInput = document.getElementById('exploreSearchInput');
+var exploreKindSel = document.getElementById('exploreKind');
+function renderExplore(){
+  var gridEl = document.getElementById('exploreGrid');
+  if(!gridEl) return;
+  var kind = exploreKindSel ? exploreKindSel.value : 'Dining';
+  updateDisplayLines();
+  var townProjects = PROJECTS.filter(function(p){ return normKey(p.city)===normKey(activeCity); });
+  var list = townProjects.filter(function(p){ return categoryMatchesKind(kind, p); });
+  var lineEl = document.getElementById('exploreResultLine');
+  if(lineEl) lineEl.textContent = list.length + ' project' + (list.length===1?'':'s') + ' filed under ' + kind;
+  gridEl.innerHTML = list.map(cardHTML).join('');
+  bindCards(gridEl);
+  hydrateStreetViewPhotos(gridEl);
+  var emptyEl = document.getElementById('exploreEmpty');
+  if(!emptyEl) return;
+  if(list.length){ emptyEl.style.display='none'; emptyEl.innerHTML=''; return; }
+  emptyEl.style.display='block';
+  if(!townProjects.length){
+    emptyEl.innerHTML = '<span class="fun-fact-headline">Nothing found, but here\'s a fun fact...</span><span class="fun-fact-body">'+esc(randomFunFact())+'</span>Hit research and we\'ll see what\'s actually being built.<br><br><button class="btn btn-orange" id="exploreResearchBtn" type="button">Research '+esc(activeCity)+' live →</button>';
+    var rb2 = document.getElementById('exploreResearchBtn');
+    if(rb2) rb2.addEventListener('click', function(){
+      var place = parsePlaceQuery(activeCity);
+      if(place){ exploreSearchActive = true; researchArea(place, {city: place.city, state: place.state||''}); }
+    });
+  } else {
+    emptyEl.innerHTML = '<span class="fun-fact-headline">Nothing found, but here\'s a fun fact...</span><span class="fun-fact-body">'+esc(randomFunFact())+'</span>Nothing filed under '+esc(kind)+' for <b style="color:var(--ink)">'+esc(activeCity)+'</b> yet — but '+esc(activeCity)+' has '+townProjects.length+' project'+(townProjects.length===1?'':'s')+' on file in other kinds. Different kind, maybe.';
+  }
+}
+if(exploreKindSel) exploreKindSel.addEventListener('change', renderExplore);
+var exploreSearchBtn = document.getElementById('exploreSearchBtn');
+if(exploreSearchBtn) exploreSearchBtn.addEventListener('click', function(){ handleExploreSearch('explore'); });
+if(exploreSearchInput) exploreSearchInput.addEventListener('keydown', function(e){
+  if(e.key==='Enter'){ e.preventDefault(); handleExploreSearch('explore'); }
+});
+
+/* Detail sheet */
+var overlay = document.getElementById('overlay');
+var sheetContent = document.getElementById('sheetContent');
+function openDetail(idx){
+  var p = PROJECTS[idx]; if(!p) return;
+  var sources = '';
+  if(p.source1Url) sources += '<a class="source-link" href="'+esc(p.source1Url)+'" target="_blank" rel="noopener"><span>'+esc(p.source1Label||'Source 1')+'</span><span>↗</span></a>';
+  if(p.source2Url) sources += '<a class="source-link" href="'+esc(p.source2Url)+'" target="_blank" rel="noopener"><span>'+esc(p.source2Label||'Source 2')+'</span><span>↗</span></a>';
+  var mapsUrl = null;
+  try{
+    if(window.MapHelpers && MapHelpers.mapsSearchUrl){
+      mapsUrl = MapHelpers.mapsSearchUrl({label:p.name, address:p.address||'', locality:p.city, region:stateOf(p), lat:p.lat, lng:p.lng});
+    }
+  }catch(e){}
+  sheetContent.innerHTML =
+    '<div class="card-top"><span class="pill '+statusClass(p.status)+'">'+esc(p.status)+'</span><span class="cat">'+esc(p.category)+' · '+esc(p.city)+', '+esc(stateOf(p))+'</span></div>'
+    +'<h2 id="sheetTitle">'+esc(p.name)+'</h2>'
+    +'<div class="loc" style="font-size:14px">📍 '+esc(p.locationLabel)+(p.address && p.address!==p.locationLabel ? ' · '+esc(p.address) : '')+'</div>'
+    +(STREETVIEW_KEY && svHasCoords(p) ? '<div class="sheet-photo" data-sv="'+idx+'" hidden></div>' : '')
+    +'<p class="what">'+esc(p.what)+'</p>'
+    +'<div class="detail-grid">'
+    +(p.timeline ? '<div class="detail-box"><span>Timeline</span><p>'+esc(p.timeline)+'</p></div>' : '')
+    +(p.costSize ? '<div class="detail-box"><span>Size / cost</span><p>'+esc(p.costSize)+'</p></div>' : '')
+    +(p.developer ? '<div class="detail-box"><span>Developer / builder</span><p>'+esc(p.developer)+'</p></div>' : '')
+    +'<div class="detail-box"><span>Status</span><p>'+esc(p.status)+' — '+esc(p.category)+' in '+esc(p.city)+', '+esc(stateOf(p))+'</p></div>'
+    +'</div>'
+    +(mapsUrl ? '<p><a href="'+mapsUrl+'" target="_blank" rel="noopener" style="font-weight:800;color:var(--orange2)">Open in maps ↗</a></p>' : '')
+    +'<h3 style="margin:18px 0 6px;font-size:15px">Sources — check it yourself</h3>'
+    +'<div class="sources">'+sources+'</div>';
+  hydrateStreetViewPhotos(sheetContent);
+  overlay.classList.add('open');
+  document.body.style.overflow='hidden';
+  document.getElementById('closeSheet').focus();
+}
+function closeDetail(){ overlay.classList.remove('open'); document.body.style.overflow=''; }
+document.getElementById('closeSheet').addEventListener('click', closeDetail);
+overlay.addEventListener('click', function(e){ if(e.target===overlay) closeDetail(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeDetail(); });
+
+/* Identify */
+var STOP = {'the':1,'and':1,'near':1,'with':1,'from':1,'that':1,'this':1,'looks':1,'like':1,'going':1,'there':1,'what':1,'site':1,'big':1,'new':1,'saw':1,'was':1,'were':1,'into':1,'across':1,'next':1,'behind':1,'street':1};
+function scoreProject(p, raw, tokens){
+  var score=0; var low=raw.toLowerCase();
+  if(low.indexOf(p.city.toLowerCase())!==-1) score+=6;
+  var nameLow=p.name.toLowerCase(), locLow=(p.locationLabel+' '+(p.address||'')).toLowerCase(), whatLow=p.what.toLowerCase(), catLow=p.category.toLowerCase();
+  tokens.forEach(function(t){
+    if(!t || STOP[t]) return;
+    if(nameLow.indexOf(t)!==-1) score+=5;
+    if(locLow.indexOf(t)!==-1) score+=4;
+    if(catLow.indexOf(t)!==-1) score+=2;
+    if(whatLow.indexOf(t)!==-1) score+=1;
+  });
+  // phrase boosts for common landmarks phrasing
+  if(low.indexOf('walmart')!==-1 && locLow.indexOf('walmart')!==-1) score+=6;
+  if(low.indexOf('macy')!==-1 && (nameLow.indexOf('maui')!==-1 || whatLow.indexOf('macy')!==-1)) score+=8;
+  if(low.indexOf('crossroads')!==-1 && whatLow.indexOf('crossroads')!==-1) score+=6;
+  if(low.indexOf('lake george')!==-1 && (nameLow.indexOf('lake george')!==-1 || locLow.indexOf('lake george')!==-1)) score+=8;
+  if(low.indexOf('highway 15')!==-1 && locLow.indexOf('highway 15')!==-1) score+=6;
+  return score;
+}
+function runIdentifyLocal(){
+  var raw = document.getElementById('identifyInput').value.trim();
+  var box = document.getElementById('identifyResults');
+  if(!raw){ box.innerHTML='<div class="empty-note">Type where you saw it first — a street, a landmark, or the city is enough to start.</div>'; return; }
+  var tokens = raw.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean);
+  var scored = PROJECTS.map(function(p,i){ return {p:p,i:i,s:scoreProject(p,raw,tokens)}; }).filter(function(x){return x.s>2;}).sort(function(a,b){return b.s-a.s;}).slice(0,3);
+  if(!scored.length){
+    box.innerHTML='<div class="empty-note">No match yet. Either it\'s brand new, or it\'s keeping secrets. Researching the area usually shakes something loose.<br><br><button class="btn btn-orange tip-open-btn" type="button" data-tip-open>Know what\'s going here? Drop a tip.</button></div>';
+    bindTipOpenButtons(box, raw);
+    return;
+  }
+  box.innerHTML = scored.map(function(x,rank){
+    var label = rank===0 ? 'Best match' : 'Also possible';
+    return '<button class="match-card" data-idx="'+x.i+'"><div class="match-top"><div><span class="cat">'+esc(x.p.city)+' · '+esc(x.p.category)+'</span><div style="font-weight:800;font-size:16px;margin-top:4px;line-height:1.3">'+esc(x.p.name)+'</div><div style="color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5">📍 '+esc(x.p.locationLabel)+' · '+esc(x.p.status)+'</div></div><span class="match-score">'+label+'</span></div></button>';
+  }).join('');
+  box.querySelectorAll('.match-card').forEach(function(c){ c.addEventListener('click', function(){ openDetail(parseInt(c.getAttribute('data-idx'),10)); }); });
+}
+function runIdentify(){
+  var raw = document.getElementById('identifyInput').value.trim();
+  var box = document.getElementById('identifyResults');
+  if(!raw){ box.innerHTML='<div class="empty-note">Type where you saw it first — a street, a landmark, or the city is enough to start.</div>'; return; }
+  box.innerHTML='<div class="empty-note">🔎 Checking the live project database for “'+esc(raw)+'” — if the server was asleep, this can take a few extra seconds.</div>';
+  postJson(API_BASE+'/api/identify', {query: raw}, 60000).then(function(data){
+    var projects = (data && data.projects) || [];
+    if(!projects.length){
+      var locLabel = data && data.location && data.location.label;
+      box.innerHTML='<div class="empty-note">No match yet. Either it\'s brand new, or it\'s keeping secrets. Researching the area usually shakes something loose.<br><br><button class="btn btn-orange tip-open-btn" type="button" data-tip-open>Know what\'s going here? Drop a tip.</button></div>';
+      bindTipOpenButtons(box, raw);
+      return;
+    }
+    var locNote = (data.location && data.location.label) ? '<div class="empty-note">📍 Pinpointed: '+esc(data.location.label)+' — closest known projects:</div>' : '';
+    box.innerHTML = locNote + projects.slice(0,5).map(function(p, rank){
+      var idx = ensureProjectIndex(p);
+      var badge = (typeof p.distanceMiles==='number') ? esc(p.distanceMiles)+' mi away' : (rank===0 ? 'Best match' : 'Also possible');
+      return '<button class="match-card" data-idx="'+idx+'"><div class="match-top"><div><span class="cat">'+esc(p.city)+', '+esc(stateOf(p))+' · '+esc(p.category)+'</span><div style="font-weight:800;font-size:16px;margin-top:4px;line-height:1.3">'+esc(p.name)+'</div><div style="color:var(--muted);font-size:13px;margin-top:4px;line-height:1.5">📍 '+esc(p.locationLabel)+' · '+esc(p.status)+'</div></div><span class="match-score">'+badge+'</span></div></button>';
+    }).join('');
+    box.querySelectorAll('.match-card').forEach(function(c){ c.addEventListener('click', function(){ openDetail(parseInt(c.getAttribute('data-idx'),10)); }); });
+  }).catch(function(){ runIdentifyLocal(); });
+}
+/* Drop a tip + Site Scout badge (local only) */
+function getScoutTowns(){
+  try{ var v = JSON.parse(localStorage.getItem('wbb-scout-towns')||'[]'); return Array.isArray(v) ? v.filter(function(x){return typeof x==='string' && x;}) : []; }catch(e){ return []; }
+}
+function currentTownInfo(){
+  var sample = null;
+  PROJECTS.forEach(function(p){ if(normKey(p.city)===normKey(activeCity) && !sample) sample = p; });
+  var st = sample ? stateOf(sample) : '';
+  return {city: activeCity, state: st, label: activeCity + (st ? ', ' + st : '')};
+}
+function renderScoutBadges(){
+  var sec = document.getElementById('scoutSection');
+  var list = document.getElementById('scoutList');
+  if(!sec || !list) return;
+  var towns = getScoutTowns();
+  if(!towns.length){ sec.hidden = true; list.innerHTML=''; return; }
+  sec.hidden = false;
+  /* Stored most-recent-first when we add; render in stored order */
+  list.innerHTML = towns.map(function(t){ return '<div class="scout-item">First tip in '+esc(t)+'</div>'; }).join('');
+}
+function recordScoutTown(label){
+  var towns = getScoutTowns();
+  if(towns.indexOf(label)!==-1) return false;
+  towns.unshift(label);
+  try{ localStorage.setItem('wbb-scout-towns', JSON.stringify(towns)); }catch(e){}
+  renderScoutBadges();
+  return true;
+}
+var tipOverlay = document.getElementById('tipOverlay');
+var tipContent = document.getElementById('tipContent');
+var tipSending = false;
+function closeTipForm(){
+  if(!tipOverlay) return;
+  tipOverlay.classList.remove('open');
+  if(!overlay.classList.contains('open')) document.body.style.overflow='';
+}
+/* The research server sleeps when it's been idle a while (free hosting) and
+   can take a minute or more to wake. Opening the tip form starts waking it,
+   so by the time the tip is written and sent the server is usually up. */
+var lastServerWarm = 0;
+function warmServer(){
+  var now = Date.now();
+  if(now - lastServerWarm < 4*60*1000) return;
+  lastServerWarm = now;
+  fetchWithTimeout(API_BASE+'/health', {}, 90000).catch(function(){ lastServerWarm = 0; });
+}
+function openTipForm(prefillLocation){
+  if(!tipOverlay || !tipContent) return;
+  warmServer();
+  tipSending = false;
+  tipContent.innerHTML =
+    '<h2 id="tipTitle" style="font-size:24px;line-height:1.15;letter-spacing:-.03em;margin:10px 0 8px;color:var(--ink)">Drop a tip</h2>'
+    +'<p class="tip-intro">You saw it. We didn\'t. Fix that.</p>'
+    +'<form class="tip-form" id="tipForm" novalidate>'
+    +'<div class="tip-field"><label for="tipLocation">Where is it?</label><input id="tipLocation" type="text" placeholder="Address, intersection, or what\'s nearby" value="'+esc(prefillLocation||'')+'"></div>'
+    +'<div class="tip-field"><label for="tipWhat">What do you think it is?</label><textarea id="tipWhat" placeholder="A coffee shop, apartments, a car wash the size of a small moon…"></textarea></div>'
+    +'<div class="tip-field"><label for="tipName">Your name (optional)</label><input id="tipName" type="text" autocomplete="name"></div>'
+    +'<div class="tip-msg" id="tipMsg" role="alert"></div>'
+    +'<button class="btn btn-orange" id="tipSubmit" type="submit">Send the tip</button>'
+    +'</form>';
+  tipOverlay.classList.add('open');
+  document.body.style.overflow='hidden';
+  var form = document.getElementById('tipForm');
+  if(form) form.addEventListener('submit', submitTip);
+  var locEl = document.getElementById('tipLocation');
+  if(locEl) locEl.focus();
+}
+function showTipSuccess(badgeLabel){
+  if(!tipContent) return;
+  tipContent.innerHTML =
+    '<div class="tip-success">'
+    +'<h2 id="tipTitle" style="font-size:24px;line-height:1.15;letter-spacing:-.03em;margin:10px 0 12px;color:var(--ink)">Drop a tip</h2>'
+    +'<p>Tip\'s in. We\'ll check it out — if it holds up, it earns its pin.</p>'
+    +(badgeLabel ? '<p class="tip-badge-line">Site Scout badge earned: first tip in '+esc(badgeLabel)+'.</p>' : '')
+    +'<button class="btn btn-orange" id="tipDone" type="button" style="width:100%;margin-top:8px">Done</button>'
+    +'</div>';
+  var done = document.getElementById('tipDone');
+  if(done) done.addEventListener('click', closeTipForm);
+  if(done) done.focus();
+}
+function submitTip(e){
+  if(e) e.preventDefault();
+  if(tipSending) return;
+  var locEl = document.getElementById('tipLocation');
+  var whatEl = document.getElementById('tipWhat');
+  var nameEl = document.getElementById('tipName');
+  var msgEl = document.getElementById('tipMsg');
+  var btn = document.getElementById('tipSubmit');
+  var location = locEl ? locEl.value.trim() : '';
+  var what = whatEl ? whatEl.value.trim() : '';
+  var name = nameEl ? nameEl.value.trim() : '';
+  function showMsg(txt){ if(msgEl){ msgEl.textContent = txt; msgEl.classList.add('show'); } }
+  if(!location || !what){ showMsg('Need a where and a what. Otherwise it\'s just a rumor with no address.'); return; }
+  if(msgEl){ msgEl.textContent=''; msgEl.classList.remove('show'); }
+  tipSending = true;
+  var town = currentTownInfo();
+  var payload = {location: location, what: what, city: town.city, state: town.state, name: name};
+  /* One shot at a sleeping server used to be the whole plan: a single 60s
+     attempt, and a cold start can take longer than that — the fetch aborted
+     and the tip was lost even though nothing was wrong with it. Now it
+     retries like the research flow does: up to 3 attempts at 90s each,
+     with the button saying what's happening. The typed text stays put
+     through all of it, so even a total failure loses nothing. */
+  var attempts = 0;
+  function attempt(){
+    attempts++;
+    if(btn){ btn.disabled = true; btn.textContent = attempts===1 ? 'Sending…' : 'Server\'s waking up — attempt '+attempts+' of 3…'; }
+    if(attempts>1) showMsg('First try didn\'t land. The server takes a minute to wake up sometimes — still sending.');
+    return fetchWithTimeout(API_BASE+'/api/tip', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)}, 90000).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      /* Any 2xx means the tip was accepted. The body is read best-effort
+         only: on a flaky phone connection it can arrive truncated after
+         the server has already stored the tip, and demanding a perfectly
+         parsed {"ok":true} used to turn those stored tips into a
+         "didn't go through" error. Only an explicit ok:false in a
+         readable body counts as a refusal. */
+      return r.json().catch(function(){ return null; }).then(function(data){
+        if(data && data.ok===false) throw new Error('tip refused');
+        return data;
+      });
+    }).catch(function(err){
+      if(attempts<3){
+        return new Promise(function(res){ setTimeout(res, 3000); }).then(attempt);
+      }
+      throw err;
+    });
+  }
+  attempt().then(function(){
+    tipSending = false;
+    var isNew = recordScoutTown(town.label);
+    showTipSuccess(isNew ? town.label : null);
+  }).catch(function(){
+    tipSending = false;
+    if(btn){ btn.disabled = false; btn.textContent = 'Send the tip'; }
+    showMsg('Still didn\'t go through — the server took too long to answer. What you typed is still here. Wait a few seconds and tap Send again.');
+  });
+}
+function bindTipOpenButtons(root, prefill){
+  if(!root) return;
+  root.querySelectorAll('[data-tip-open]').forEach(function(b){
+    b.addEventListener('click', function(){ openTipForm(prefill||''); });
+  });
+}
+var closeTipBtn = document.getElementById('closeTipSheet');
+if(closeTipBtn) closeTipBtn.addEventListener('click', closeTipForm);
+if(tipOverlay) tipOverlay.addEventListener('click', function(e){ if(e.target===tipOverlay) closeTipForm(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeTipForm(); });
+var standingTipBtn = document.getElementById('identifyTipBtn');
+if(standingTipBtn) standingTipBtn.addEventListener('click', function(){ openTipForm(''); });
+renderScoutBadges();
+
+document.getElementById('identifyBtn').addEventListener('click', runIdentify);
+document.querySelectorAll('.example').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.getElementById('identifyInput').value = b.getAttribute('data-example');
+    runIdentify();
+    document.getElementById('identifyResults').scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+});
+
+/* Counts + server sync */
+function visiblePinned(){
+  return PINNED.filter(function(p){ return normKey(p.city)===normKey(activeCity); });
+}
+function updateCountsUI(list){
+  /* The stats strip and map header blocks are gone — counts now live in the
+     town header on Projects and in the drawer's Previous searches list. */
+}
+function applyProjects(list, live){
+  if(!Array.isArray(list) || !list.length) return;
+  PROJECTS = list;
+  refreshDerived();
+  renderChips(); renderFeed(); renderMap(); renderExplore();
+  if(live){
+    var v=document.getElementById('statFresh'); if(v) v.textContent='Live';
+    var l=document.getElementById('statFreshLabel'); if(l) l.textContent='synced with the research server';
+  }
+}
+function loadServerProjects(){
+  if(researching) return;
+  /* Non-blocking: the embedded data is already on screen; swap in the server's list when it arrives, keep the embedded data silently if the fetch fails. */
+  refreshFromServer().catch(function(){});
+}
+
+/* Map — the map and its pins for the current town, nothing else */
+var lastMapSig = null;
+var mapHintEl = null;
+function renderMap(){
+  var list = visiblePinned();
+  updateCountsUI(list);
+  var sig = activeCity+'::'+list.map(function(p){ return p.name+'@'+p.lat+','+p.lng; }).join('|');
+  if(sig===lastMapSig) return;
+  lastMapSig = sig;
+  if(mapHintEl && mapHintEl.parentNode) mapHintEl.parentNode.removeChild(mapHintEl);
+  mapHintEl = null;
+  var fb = document.getElementById('mapFallback');
+  fb.classList.remove('show');
+  var mapEl = document.getElementById('map');
+  mapEl.style.display='';
+  mapEl.innerHTML='';
+  if(!list.length){
+    mapEl.innerHTML = '<div class="empty-note" style="margin:16px">No projects with map coordinates for this area yet — its projects stay in the Projects list with their location described in words.</div>';
+    return;
+  }
+  function showFallback(){
+    mapEl.style.display='none';
+    /* The static fallback image only depicts the original Sartell / St. Cloud pins — show it only when every pin on screen is inside that frame. */
+    var inFrame = list.every(function(p){ return p.lat>=45.35 && p.lat<=45.75 && p.lng>=-94.4 && p.lng<=-94.0; });
+    if(inFrame) fb.classList.add('show'); else fb.classList.remove('show');
+  }
+  try{
+    if(window.MapHelpers && MapHelpers.mountMap){
+      var places = list.map(function(p){ return {label:p.name, venue:p.name, address:p.address||'', locality:p.city, region:stateOf(p), lat:p.lat, lng:p.lng}; });
+      /* Mount into a fresh child each time so a data swap never collides with the previous map instance */
+      var mountDiv = document.createElement('div');
+      mountDiv.style.width='100%'; mountDiv.style.height='100%';
+      mapEl.appendChild(mountDiv);
+      MapHelpers.mountMap(mountDiv, {
+        places:places,
+        baseStyle:'light',
+        marker:function(place, index, selected){ return '<div class="pin'+(selected ? ' pin--on' : '')+'">'+(index+1)+'</div>'; },
+        onSelectPlace:function(index){
+          if(typeof index==='number' && list[index]) openDetail(PROJECTS.indexOf(list[index]));
+        }
+      }, showFallback);
+    } else { showFallback(); }
+  }catch(e){ showFallback(); }
+}
+
+/* Tab navigation — one panel at a time instead of one long scroll */
+var TAB_PANELS = {projects:'feed', map:'mapSection', identify:'identify', explore:'explore'};
+var TAB_HASH = {projects:'#feed', map:'#map', identify:'#identify', explore:'#explore'};
+var activeTabName = 'projects';
+/* Tidy lift — the crane is parked at the top of the content area at all times; on a menu
+   switch it makes one identical lift: trolley out, cable down, panel straight up into
+   place dead level, cable back, trolley home (~0.9s). A tap mid-lift finishes the switch
+   instantly; reduced motion never animates and the parked crane stays as a static accent. */
+var craneEl = document.getElementById('crane');
+var craneTimer = null;
+var cranePanel = null;
+function finishCrane(){
+  if(craneTimer){ clearTimeout(craneTimer); craneTimer = null; }
+  if(craneEl) craneEl.classList.remove('lifting');
+  if(cranePanel){ cranePanel.classList.remove('panel-carry'); cranePanel = null; }
+}
+function startCrane(panel){
+  if(!craneEl || !panel) return;
+  cranePanel = panel;
+  void craneEl.offsetWidth; /* restart the CSS animations cleanly */
+  craneEl.classList.add('lifting');
+  panel.classList.add('panel-carry');
+  craneTimer = setTimeout(finishCrane, 950);
+}
+function activateTab(name, opts){
+  opts = opts || {};
+  if(!TAB_PANELS[name]) name = 'projects';
+  var interrupted = !!craneTimer;
+  if(craneTimer || cranePanel) finishCrane();
+  var animate = !!opts.animate && !reduceMotion && !interrupted && name !== activeTabName;
+  activeTabName = name;
+  var tabs = document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++){
+    var on = tabs[i].getAttribute('data-tab')===name;
+    tabs[i].classList.toggle('active', on);
+    tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  Object.keys(TAB_PANELS).forEach(function(k){
+    var panel = document.getElementById(TAB_PANELS[k]);
+    if(panel) panel.hidden = (k!==name);
+  });
+  /* The map was mounted while its panel may have been hidden — remount it fresh so it sizes correctly. */
+  if(name==='map'){ lastMapSig = null; renderMap(); }
+  if(name==='explore'){ renderExplore(); }
+  var cs = document.getElementById('currentSection');
+  if(cs) cs.textContent = name==='projects' ? 'Projects' : name==='map' ? 'Map' : name==='explore' ? 'Explore' : 'Identify';
+  if(typeof closeDrawer==='function') closeDrawer();
+  if(opts.updateHash !== false){
+    try{ history.replaceState(null, '', TAB_HASH[name]); }catch(e){}
+  }
+  if(!opts.keepScroll) window.scrollTo(0, 0);
+  if(animate) startCrane(document.getElementById(TAB_PANELS[name]));
+}
+document.querySelectorAll('.tab').forEach(function(btn){
+  btn.addEventListener('click', function(){ activateTab(btn.getAttribute('data-tab'), {animate:true}); });
+});
+var tablistEl = document.querySelector('.tabs');
+if(tablistEl) tablistEl.addEventListener('keydown', function(e){
+  if(e.key!=='ArrowRight' && e.key!=='ArrowLeft') return;
+  var order = ['projects','map','identify','explore'];
+  var i = order.indexOf(activeTabName);
+  i = e.key==='ArrowRight' ? (i+1)%order.length : (i+order.length-1)%order.length;
+  activateTab(order[i], {animate:true});
+  var b = document.querySelector('.tab[data-tab="'+order[i]+'"]');
+  if(b) b.focus();
+});
+/* In-content links to a section (e.g. "Identify" in the empty state) switch tabs instead of scrolling. */
+document.addEventListener('click', function(e){
+  var a = (e.target && e.target.closest) ? e.target.closest('a[href^="#"]') : null;
+  if(!a) return;
+  var h = a.getAttribute('href');
+  var name = h==='#feed' ? 'projects' : h==='#map' ? 'map' : h==='#identify' ? 'identify' : h==='#explore' ? 'explore' : null;
+  if(name){ e.preventDefault(); activateTab(name); }
+});
+
+
+/* Hamburger drawer — menu in the upper left */
+var drawerEl = document.getElementById('drawer');
+var drawerBackdropEl = document.getElementById('drawerBackdrop');
+var menuBtnEl = document.getElementById('menuBtn');
+function openDrawer(){
+  if(!drawerEl) return;
+  drawerEl.classList.add('open'); drawerEl.setAttribute('aria-hidden','false');
+  if(drawerBackdropEl) drawerBackdropEl.classList.add('open');
+  if(menuBtnEl){ menuBtnEl.setAttribute('aria-expanded','true'); menuBtnEl.setAttribute('aria-label','Close menu'); }
+  document.body.style.overflow='hidden';
+}
+function closeDrawer(){
+  if(!drawerEl || !drawerEl.classList.contains('open')) return;
+  drawerEl.classList.remove('open'); drawerEl.setAttribute('aria-hidden','true');
+  if(drawerBackdropEl) drawerBackdropEl.classList.remove('open');
+  if(menuBtnEl){ menuBtnEl.setAttribute('aria-expanded','false'); menuBtnEl.setAttribute('aria-label','Open menu'); }
+  if(!overlay.classList.contains('open')) document.body.style.overflow='';
+}
+if(menuBtnEl) menuBtnEl.addEventListener('click', function(){ drawerEl.classList.contains('open') ? closeDrawer() : openDrawer(); });
+var drawerCloseEl = document.getElementById('drawerClose');
+if(drawerCloseEl) drawerCloseEl.addEventListener('click', closeDrawer);
+if(drawerBackdropEl) drawerBackdropEl.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeDrawer(); });
+
+/* Rotating scenery background */
+var scenerySlides = Array.prototype.slice.call(document.querySelectorAll('.scenery-slide'));
+var sceneryIdx = 0, sceneryTimer = null, sceneryPaused = false;
+var reduceMotion = false;
+try{ reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+function sceneryLabel(){
+  var s = scenerySlides[sceneryIdx];
+  return s ? (s.getAttribute('data-name')||'') : '';
+}
+function showScenery(i){
+  if(!scenerySlides.length) return;
+  sceneryIdx = ((i % scenerySlides.length) + scenerySlides.length) % scenerySlides.length;
+  scenerySlides.forEach(function(s, j){ s.classList.toggle('active', j===sceneryIdx); });
+  var name = sceneryLabel();
+  var el = document.getElementById('sceneryName'); if(el) el.textContent = name;
+  var d = document.getElementById('drawerSceneryName'); if(d) d.textContent = name;
+}
+function sceneryStart(){
+  if(sceneryTimer || sceneryPaused || reduceMotion || scenerySlides.length<2) return;
+  sceneryTimer = setInterval(function(){ showScenery(sceneryIdx+1); }, 6000);
+}
+function sceneryStop(){ if(sceneryTimer){ clearInterval(sceneryTimer); sceneryTimer = null; } }
+function setSceneryPaused(paused){
+  sceneryPaused = paused;
+  var b2 = document.getElementById('sceneryPauseDrawer'); if(b2) b2.textContent = paused ? 'Resume' : 'Pause';
+  if(paused) sceneryStop(); else sceneryStart();
+}
+var prevBtn = document.getElementById('sceneryPrev'); if(prevBtn) prevBtn.addEventListener('click', function(){ showScenery(sceneryIdx-1); });
+var nextBtn = document.getElementById('sceneryNext'); if(nextBtn) nextBtn.addEventListener('click', function(){ showScenery(sceneryIdx+1); });
+var pauseBtn = document.getElementById('sceneryPause'); if(pauseBtn) pauseBtn.addEventListener('click', function(){ setSceneryPaused(!sceneryPaused); });
+var pauseBtn2 = document.getElementById('sceneryPauseDrawer'); if(pauseBtn2) pauseBtn2.addEventListener('click', function(){ setSceneryPaused(!sceneryPaused); });
+document.addEventListener('visibilitychange', function(){ if(document.hidden) sceneryStop(); else sceneryStart(); });
+showScenery(0);
+sceneryStart();
+
+renderChips();
+renderFeed();
+renderMap();
+loadServerProjects();
+(function(){
+  var h = (location.hash || '').toLowerCase();
+  var initial = h==='#identify' ? 'identify' : h==='#map' ? 'map' : h==='#explore' ? 'explore' : 'projects';
+  if(initial!=='projects') activateTab(initial, {updateHash:false, keepScroll:true});
+})();
+</script>
+<script>
+/* Cone Wings — self-contained canvas game at the bottom of the Projects panel.
+   Flap the worker (traffic cones for wings) through gaps in the caution tape.
+   Classic scripts only; all state lives in this IIFE. */
+(function(){
+  var canvas = document.getElementById('coneCanvas');
+  if(!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var feedPanel = document.getElementById('feed');
+  var overEl = document.getElementById('coneOver');
+  var overScoreEl = document.getElementById('coneOverScore');
+  var overBestEl = document.getElementById('coneOverBest');
+  var againBtn = document.getElementById('coneAgain');
+  var reduceMotion = false;
+  try{ reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+
+  var H = 320;            /* canvas height in CSS px — matches the stylesheet */
+  var GROUND_H = 34;
+  var PIPE_W = 54;
+  var GAP = 140;
+  var SPACING = 235;
+  var GRAV = 1500;
+  var FLAP_V = -455;
+  var SPEED = 175;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  var W = 600;
+  function sizeCanvas(){
+    var w = canvas.clientWidth || 0;
+    if(!w) return;
+    W = w;
+    var pw = Math.round(w * DPR), ph = Math.round(H * DPR);
+    if(canvas.width !== pw || canvas.height !== ph){ canvas.width = pw; canvas.height = ph; }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+
+  var best = 0;
+  try{ best = parseInt(localStorage.getItem('wbb-cone-wings-best') || '0', 10) || 0; }catch(e){}
+  function saveBest(){ try{ localStorage.setItem('wbb-cone-wings-best', String(best)); }catch(e){} }
+
+  var state = 'idle'; /* idle | playing | over */
+  var wy = 150, vy = 0;
+  var pipes = [];
+  var score = 0;
+  var flapT = 0;
+  var groundOff = 0;
+  var spawnIn = 0;
+  var lastT = 0;
+
+  function workerX(){ return Math.max(64, Math.min(W * 0.3, 120)); }
+
+  function spawnPipe(x){
+    var margin = 42;
+    var maxTop = H - GROUND_H - GAP - margin;
+    var gapTop = margin + Math.random() * Math.max(10, maxTop - margin);
+    pipes.push({x: x, gapTop: gapTop, passed: false});
+  }
+  function reset(){
+    wy = (H - GROUND_H) / 2;
+    vy = 0; score = 0; flapT = 0; groundOff = 0;
+    pipes = [];
+    spawnIn = 250; /* a breath before the first tape shows up */
+  }
+  function startGame(){
+    reset();
+    state = 'playing';
+    if(overEl) overEl.classList.remove('show');
+    flap();
+  }
+  function flap(){ vy = FLAP_V; flapT = 1; }
+  function gameOver(){
+    state = 'over';
+    if(score > best){ best = score; saveBest(); }
+    if(overScoreEl) overScoreEl.textContent = score + (score === 1 ? ' gap' : ' gaps') + ' cleared';
+    if(overBestEl) overBestEl.textContent = 'Best: ' + best;
+    if(overEl) overEl.classList.add('show');
+  }
+
+  function update(dt){
+    flapT = Math.max(0, flapT - dt / 0.26);
+    vy = Math.min(vy + GRAV * dt, 900);
+    wy += vy * dt;
+    groundOff = (groundOff + SPEED * dt) % 48;
+    spawnIn -= SPEED * dt;
+    if(spawnIn <= 0){ spawnPipe(W + 20); spawnIn = SPACING; }
+    var x = workerX();
+    for(var i = 0; i < pipes.length; i++){
+      var p = pipes[i];
+      p.x -= SPEED * dt;
+      if(!p.passed && p.x + PIPE_W < x - 14){ p.passed = true; score++; }
+    }
+    if(pipes.length && pipes[0].x + PIPE_W < -12) pipes.shift();
+    var r = 13.5;
+    if(wy - r <= 0 || wy + r >= H - GROUND_H){ gameOver(); return; }
+    for(var j = 0; j < pipes.length; j++){
+      var q = pipes[j];
+      if(x + r > q.x && x - r < q.x + PIPE_W){
+        if(wy - r < q.gapTop || wy + r > q.gapTop + GAP){ gameOver(); return; }
+      }
+    }
+  }
+
+  function roundRect(x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function cloud(x, y, s){
+    ctx.beginPath();
+    ctx.ellipse(x, y, 26 * s, 11 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 20 * s, y + 3 * s, 19 * s, 9 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - 21 * s, y + 4 * s, 16 * s, 8 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function drawTape(x, y0, y1, capAtBottom){
+    if(y1 - y0 < 4) return;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y0, PIPE_W, y1 - y0); ctx.clip();
+    ctx.fillStyle = '#F6C445';
+    ctx.fillRect(x, y0, PIPE_W, y1 - y0);
+    ctx.strokeStyle = '#20261F';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    var hgt = y1 - y0;
+    for(var d = -hgt - 20; d < PIPE_W + 20; d += 30){
+      ctx.moveTo(x + d, y1 + 8);
+      ctx.lineTo(x + d + hgt + 16, y0 - 8);
+    }
+    ctx.stroke();
+    ctx.restore();
+    /* short posts on both edges + a cap on the gap-facing edge */
+    ctx.fillStyle = '#2E3A33';
+    ctx.fillRect(x - 3, y0, 5, y1 - y0);
+    ctx.fillRect(x + PIPE_W - 2, y0, 5, y1 - y0);
+    if(capAtBottom) ctx.fillRect(x - 4, y1 - 5, PIPE_W + 8, 5);
+    else ctx.fillRect(x - 4, y0, PIPE_W + 8, 5);
+  }
+  function drawConeWing(side, lift){
+    ctx.save();
+    ctx.translate(side * 9, 1);
+    ctx.scale(side, 1);
+    ctx.rotate(-lift);
+    ctx.fillStyle = '#C24E0E';               /* cone base plate */
+    ctx.fillRect(-2, -9, 4.5, 18);
+    ctx.fillStyle = '#F06414';               /* cone body */
+    ctx.beginPath();
+    ctx.moveTo(2, -8); ctx.lineTo(28, 0); ctx.lineTo(2, 8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';               /* reflective stripe */
+    ctx.beginPath();
+    ctx.moveTo(12, -4.9); ctx.lineTo(18, -2.9); ctx.lineTo(18, 2.9); ctx.lineTo(12, 4.9); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function drawWorker(x, y, t){
+    var wingLift;
+    if(state === 'playing'){
+      var sweep = flapT > 0 ? Math.sin(flapT * Math.PI) * 0.9 : 0;
+      var droop = Math.max(-0.3, Math.min(0.55, vy / 1300));
+      wingLift = sweep - droop + 0.1;
+    } else {
+      wingLift = reduceMotion ? 0.15 : 0.15 + Math.sin(t / 280) * 0.18;
+    }
+    var tilt = state === 'playing' ? Math.max(-0.3, Math.min(0.55, vy / 1100)) : 0;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    drawConeWing(-1, wingLift);
+    drawConeWing(1, wingLift);
+    ctx.fillStyle = '#31435C';               /* legs */
+    ctx.fillRect(-9, 13, 6, 9);
+    ctx.fillRect(3, 13, 6, 9);
+    ctx.fillStyle = '#C9E64D';               /* hi-vis vest */
+    roundRect(-11, -3, 22, 18, 5); ctx.fill();
+    ctx.fillStyle = '#D8DEE2';               /* reflective stripe */
+    ctx.fillRect(-11, 5, 22, 3.5);
+    ctx.fillStyle = '#F2BE96';               /* face */
+    ctx.beginPath(); ctx.arc(1, -11, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#22302A';               /* eye */
+    ctx.beginPath(); ctx.arc(4.5, -11, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#F06414';               /* hard hat */
+    ctx.beginPath(); ctx.arc(1, -12.5, 9, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-10.5, -13.5, 23, 3.4);
+    ctx.restore();
+  }
+  function draw(t){
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#CDE9FA');
+    g.addColorStop(0.7, '#EAF6FD');
+    g.addColorStop(1, '#F4FAF5');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    cloud(74, 44, 1);
+    cloud(W - 140, 68, 0.7);
+    cloud(W * 0.55, 30, 0.55);
+    for(var i = 0; i < pipes.length; i++){
+      drawTape(pipes[i].x, 0, pipes[i].gapTop, true);
+      drawTape(pipes[i].x, pipes[i].gapTop + GAP, H - GROUND_H, false);
+    }
+    /* ground strip */
+    ctx.fillStyle = '#E4D2AC';
+    ctx.fillRect(0, H - GROUND_H, W, GROUND_H);
+    ctx.fillStyle = '#B99B62';
+    ctx.fillRect(0, H - GROUND_H, W, 4);
+    ctx.fillStyle = 'rgba(146,116,66,.5)';
+    for(var gx = -groundOff; gx < W; gx += 48){
+      ctx.fillRect(gx + 10, H - GROUND_H + 14, 14, 4);
+      ctx.fillRect(gx + 30, H - GROUND_H + 24, 10, 4);
+    }
+    var drawY = wy;
+    if(state === 'idle') drawY = (H - GROUND_H) / 2 + (reduceMotion ? 0 : Math.sin(t / 450) * 6);
+    drawWorker(workerX(), drawY, t);
+    if(state === 'playing'){
+      ctx.font = '800 30px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,.9)';
+      ctx.strokeText(String(score), W / 2, 44);
+      ctx.fillStyle = '#182420';
+      ctx.fillText(String(score), W / 2, 44);
+    }
+    if(state === 'idle'){
+      ctx.fillStyle = 'rgba(24,36,32,.8)';
+      roundRect(W / 2 - 86, 64, 172, 44, 22); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 17px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Tap to start', W / 2, 92);
+    }
+  }
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(!lastT) lastT = t;
+    var dt = Math.min((t - lastT) / 1000, 0.033);
+    lastT = t;
+    /* Pause while the Projects panel is hidden or the page tab isn't visible */
+    if(document.hidden || (feedPanel && feedPanel.hidden)) return;
+    if(canvas.clientWidth && Math.abs(canvas.clientWidth - W) > 2) sizeCanvas();
+    if(state === 'playing') update(dt);
+    else flapT = Math.max(0, flapT - dt / 0.26);
+    draw(t);
+  }
+
+  function press(){
+    if(state === 'idle') startGame();
+    else if(state === 'playing') flap();
+  }
+  canvas.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    try{ canvas.focus({preventScroll: true}); }catch(err){ canvas.focus(); }
+    press();
+  });
+  canvas.addEventListener('touchstart', function(e){ e.preventDefault(); }, {passive: false});
+  if(againBtn) againBtn.addEventListener('click', function(){ startGame(); });
+  /* Keyboard: Space / ArrowUp flap only while a run is live, or start a run when the
+     canvas itself is focused. Never touch typing in the search box or other fields. */
+  document.addEventListener('keydown', function(e){
+    if(e.key !== ' ' && e.key !== 'Spacebar' && e.code !== 'Space' && e.key !== 'ArrowUp') return;
+    var t = e.target;
+    if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if(state === 'playing'){ e.preventDefault(); flap(); }
+    else if(document.activeElement === canvas){ e.preventDefault(); press(); }
+  });
+
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* Site Stack — self-contained construction Tetris under Cone Wings.
+   10x20 board, 7 tetrominoes styled as site materials. Classic script, own IIFE. */
+(function(){
+  var canvas = document.getElementById('stackCanvas');
+  if(!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var nextCanvas = document.getElementById('stackNext');
+  var nctx = nextCanvas ? nextCanvas.getContext('2d') : null;
+  var feedPanel = document.getElementById('feed');
+  var overEl = document.getElementById('stackOver');
+  var overScoreEl = document.getElementById('stackOverScore');
+  var overBestEl = document.getElementById('stackOverBest');
+  var overLineEl = document.getElementById('stackOverLine');
+  var startBtn = document.getElementById('stackStartBtn');
+  var scoreEl = document.getElementById('stackScore');
+  var linesEl = document.getElementById('stackLines');
+  var bestEl = document.getElementById('stackBest');
+
+  var COLS = 10, ROWS = 20, CELL = 18;
+  var BW = COLS * CELL, BH = ROWS * CELL;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function setupCanvas(c, w, h){
+    if(!c) return;
+    c.width = Math.round(w * DPR); c.height = Math.round(h * DPR);
+    var g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  setupCanvas(canvas, BW, BH);
+  if(nextCanvas) setupCanvas(nextCanvas, 80, 80);
+  /* setupCanvas reset ctx transform for main; re-get after */
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if(nctx) nctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  var MATERIALS = ['steel','lumber','brick','concrete','copper','caution','glass'];
+  var SHAPES = [
+    {mat:'steel',   m:[[1,1,1,1]]},
+    {mat:'lumber',  m:[[1,0,0],[1,1,1]]},
+    {mat:'brick',   m:[[0,0,1],[1,1,1]]},
+    {mat:'concrete',m:[[1,1],[1,1]]},
+    {mat:'copper',  m:[[0,1,1],[1,1,0]]},
+    {mat:'caution', m:[[0,1,0],[1,1,1]]},
+    {mat:'glass',   m:[[1,1,0],[0,1,1]]}
+  ];
+  function cloneMatrix(m){ return m.map(function(r){ return r.slice(); }); }
+  function randomPiece(){
+    var s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    return {mat: s.mat, m: cloneMatrix(s.m), x: 0, y: 0};
+  }
+  function spawnPos(p){
+    p.x = Math.floor((COLS - p.m[0].length) / 2);
+    p.y = 0;
+    return p;
+  }
+
+  var best = 0;
+  try{ best = parseInt(localStorage.getItem('wbb-site-stack-best') || '0', 10) || 0; }catch(e){}
+  function saveBest(){ try{ localStorage.setItem('wbb-site-stack-best', String(best)); }catch(e){} }
+
+  var grid = [];
+  var current = null, next = null;
+  var score = 0, lines = 0;
+  var state = 'idle'; /* idle | playing | flashing | over */
+  var dropAcc = 0, lastT = 0;
+  var flashRows = [], flashT = 0, pendingScore = 0, pendingLines = 0;
+
+  function emptyGrid(){
+    var g = [];
+    for(var r = 0; r < ROWS; r++){ var row = []; for(var c = 0; c < COLS; c++) row.push(null); g.push(row); }
+    return g;
+  }
+  function dropInterval(){
+    var level = Math.floor(lines / 10);
+    return Math.max(120, 800 - level * 70);
+  }
+  function collides(p, mx, my, mat){
+    mat = mat || p.m;
+    for(var r = 0; r < mat.length; r++){
+      for(var c = 0; c < mat[r].length; c++){
+        if(!mat[r][c]) continue;
+        var bx = mx + c, by = my + r;
+        if(bx < 0 || bx >= COLS || by >= ROWS) return true;
+        if(by >= 0 && grid[by][bx]) return true;
+      }
+    }
+    return false;
+  }
+  function updateHUD(){
+    if(scoreEl) scoreEl.textContent = String(score);
+    if(linesEl) linesEl.textContent = String(lines);
+    if(bestEl) bestEl.textContent = String(best);
+  }
+  function showOverlay(mode){
+    if(!overEl) return;
+    if(mode === 'hide'){ overEl.classList.remove('show'); return; }
+    overEl.classList.add('show');
+    if(mode === 'idle'){
+      if(overScoreEl) overScoreEl.style.display = 'none';
+      if(overBestEl) overBestEl.style.display = 'none';
+      if(overLineEl) overLineEl.style.display = 'none';
+      if(startBtn) startBtn.textContent = 'Start stacking';
+    } else if(mode === 'over'){
+      if(overScoreEl){ overScoreEl.style.display = 'block'; overScoreEl.textContent = score + (score === 1 ? ' point' : ' points'); }
+      if(overBestEl){ overBestEl.style.display = 'block'; overBestEl.textContent = 'Best: ' + best + ' · Lines: ' + lines; }
+      if(overLineEl) overLineEl.style.display = 'block';
+      if(startBtn) startBtn.textContent = 'Run it back';
+    }
+  }
+  function startGame(){
+    grid = emptyGrid();
+    score = 0; lines = 0; dropAcc = 0;
+    flashRows = []; state = 'playing';
+    next = randomPiece();
+    spawnNext();
+    updateHUD();
+    drawNext();
+    showOverlay('hide');
+    try{ canvas.focus({preventScroll:true}); }catch(e){}
+  }
+  function gameOver(){
+    state = 'over';
+    if(score > best){ best = score; saveBest(); }
+    updateHUD();
+    showOverlay('over');
+  }
+  function spawnNext(){
+    current = spawnPos(next || randomPiece());
+    next = randomPiece();
+    drawNext();
+    if(collides(current, current.x, current.y)){ gameOver(); }
+  }
+  function lockPiece(){
+    for(var r = 0; r < current.m.length; r++){
+      for(var c = 0; c < current.m[r].length; c++){
+        if(!current.m[r][c]) continue;
+        var by = current.y + r, bx = current.x + c;
+        if(by >= 0 && by < ROWS && bx >= 0 && bx < COLS) grid[by][bx] = current.mat;
+      }
+    }
+    var full = [];
+    for(var i = 0; i < ROWS; i++){
+      var isFull = true;
+      for(var j = 0; j < COLS; j++) if(!grid[i][j]){ isFull = false; break; }
+      if(isFull) full.push(i);
+    }
+    if(full.length){
+      var pts = [0,100,300,500,800][full.length] || full.length * 100;
+      pendingScore = pts; pendingLines = full.length;
+      flashRows = full; flashT = 0.16;
+      state = 'flashing';
+      current = null;
+    } else {
+      spawnNext();
+    }
+  }
+  function finishClear(){
+    /* Rebuild grid without the flashed (cleared) rows, padding new empty rows on top */
+    var keep = [];
+    for(var i = 0; i < ROWS; i++) if(flashRows.indexOf(i) === -1) keep.push(grid[i]);
+    while(keep.length < ROWS){ var nr = []; for(var c = 0; c < COLS; c++) nr.push(null); keep.unshift(nr); }
+    grid = keep;
+    score += pendingScore; lines += pendingLines;
+    if(score > best){ best = score; saveBest(); }
+    pendingScore = 0; pendingLines = 0; flashRows = [];
+    state = 'playing';
+    updateHUD();
+    spawnNext();
+  }
+  function stepDown(){
+    if(!current) return;
+    if(!collides(current, current.x, current.y + 1)){ current.y++; }
+    else lockPiece();
+  }
+  function move(dx){
+    if(state !== 'playing' || !current) return;
+    if(!collides(current, current.x + dx, current.y)) current.x += dx;
+  }
+  function rotate(){
+    if(state !== 'playing' || !current) return;
+    var m = current.m;
+    var rot = [];
+    for(var c = 0; c < m[0].length; c++){ var row = []; for(var r = m.length - 1; r >= 0; r--) row.push(m[r][c]); rot.push(row); }
+    if(!collides(current, current.x, current.y, rot)){ current.m = rot; return; }
+    if(!collides(current, current.x - 1, current.y, rot)){ current.x -= 1; current.m = rot; return; }
+    if(!collides(current, current.x + 1, current.y, rot)){ current.x += 1; current.m = rot; return; }
+  }
+  function softDrop(){
+    if(state !== 'playing' || !current) return;
+    stepDown(); dropAcc = 0;
+  }
+  function hardDrop(){
+    if(state !== 'playing' || !current) return;
+    while(!collides(current, current.x, current.y + 1)) current.y++;
+    lockPiece(); dropAcc = 0;
+  }
+
+  /* --- Drawing: one cell = one piece of material --- */
+  function drawCell(g, px, py, s, mat){
+    g.save();
+    g.beginPath(); g.rect(px, py, s, s); g.clip();
+    if(mat === 'brick'){
+      g.fillStyle = '#D95D39'; g.fillRect(px, py, s, s);
+      g.strokeStyle = 'rgba(255,235,220,.85)'; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(px, py + s/2); g.lineTo(px + s, py + s/2); g.moveTo(px + s/2, py); g.lineTo(px + s/2, py + s/2); g.moveTo(px + s/4, py + s/2); g.lineTo(px + s/4, py + s); g.stroke();
+    } else if(mat === 'concrete'){
+      g.fillStyle = '#A7ADB3'; g.fillRect(px, py, s, s);
+      g.strokeStyle = '#7C848B'; g.lineWidth = 2; g.strokeRect(px + 3, py + 3, s - 6, s - 6);
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(px, py, s, 3);
+    } else if(mat === 'steel'){
+      g.fillStyle = '#5B7A99'; g.fillRect(px, py, s, s);
+      g.fillStyle = '#2F455C';
+      var dots = [[4,4],[s-4,4],[4,s-4],[s-4,s-4]];
+      for(var i = 0; i < 4; i++){ g.beginPath(); g.arc(px + dots[i][0], py + dots[i][1], 1.6, 0, Math.PI*2); g.fill(); }
+      g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(px, py, s, 3);
+    } else if(mat === 'lumber'){
+      g.fillStyle = '#D9B380'; g.fillRect(px, py, s, s);
+      g.strokeStyle = 'rgba(146,102,52,.65)'; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(px + 1, py + s*0.35); g.lineTo(px + s - 1, py + s*0.35); g.moveTo(px + 1, py + s*0.68); g.lineTo(px + s - 1, py + s*0.68); g.stroke();
+      g.beginPath(); g.arc(px + s*0.68, py + s*0.5, 2.2, 0, Math.PI*2); g.stroke();
+    } else if(mat === 'caution'){
+      g.fillStyle = '#F6C445'; g.fillRect(px, py, s, s);
+      g.strokeStyle = '#20261F'; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(px - 4, py + s + 2); g.lineTo(px + s + 2, py - 4); g.moveTo(px - 4, py + s*0.45); g.lineTo(px + s*0.55, py - 4); g.moveTo(px + s*0.5, py + s + 2); g.lineTo(px + s + 4, py + s*0.5); g.stroke();
+    } else if(mat === 'glass'){
+      g.fillStyle = '#BFE3F2'; g.fillRect(px, py, s, s);
+      g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(px + 4, py + s - 3); g.lineTo(px + s - 3, py + 4); g.stroke();
+      g.strokeStyle = 'rgba(90,140,165,.5)'; g.lineWidth = 1; g.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+    } else { /* copper */
+      g.fillStyle = '#C97A3D'; g.fillRect(px, py, s, s);
+      g.fillStyle = 'rgba(255,225,190,.75)'; g.fillRect(px + s*0.28, py, 3, s);
+      g.fillStyle = 'rgba(90,45,10,.35)'; g.fillRect(px, py + s - 3, s, 3);
+    }
+    g.restore();
+    g.strokeStyle = 'rgba(24,36,32,.22)'; g.lineWidth = 1; g.strokeRect(px + 0.5, py + 0.5, s - 1, s - 1);
+  }
+  function drawNext(){
+    if(!nctx || !nextCanvas) return;
+    nctx.clearRect(0, 0, 80, 80);
+    if(!next) return;
+    var m = next.m, w = m[0].length * CELL, h = m.length * CELL;
+    var ox = (80 - w) / 2, oy = (80 - h) / 2;
+    for(var r = 0; r < m.length; r++) for(var c = 0; c < m[r].length; c++) if(m[r][c]) drawCell(nctx, ox + c*CELL, oy + r*CELL, CELL, next.mat);
+  }
+  function draw(){
+    ctx.fillStyle = '#F8FAF8'; ctx.fillRect(0, 0, BW, BH);
+    ctx.strokeStyle = '#E2E8E2'; ctx.lineWidth = 1; ctx.beginPath();
+    for(var c = 1; c < COLS; c++){ ctx.moveTo(c*CELL + 0.5, 0); ctx.lineTo(c*CELL + 0.5, BH); }
+    for(var r = 1; r < ROWS; r++){ ctx.moveTo(0, r*CELL + 0.5); ctx.lineTo(BW, r*CELL + 0.5); }
+    ctx.stroke();
+    var flashing = (state === 'flashing');
+    for(var i = 0; i < ROWS; i++){
+      for(var j = 0; j < COLS; j++){
+        var cell = grid[i] && grid[i][j];
+        if(!cell) continue;
+        if(flashing && flashRows.indexOf(i) !== -1){
+          ctx.fillStyle = (Math.floor(performance.now() / 60) % 2 === 0) ? '#FFFFFF' : '#FFE1B0';
+          ctx.fillRect(j*CELL, i*CELL, CELL, CELL);
+        } else {
+          drawCell(ctx, j*CELL, i*CELL, CELL, cell);
+        }
+      }
+    }
+    if(current && state === 'playing'){
+      for(var a = 0; a < current.m.length; a++) for(var b = 0; b < current.m[a].length; b++){
+        if(current.m[a][b]) drawCell(ctx, (current.x + b)*CELL, (current.y + a)*CELL, CELL, current.mat);
+      }
+    }
+  }
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(!lastT) lastT = t;
+    var dt = Math.min((t - lastT) / 1000, 0.05);
+    lastT = t;
+    if(document.hidden || (feedPanel && feedPanel.hidden)) return;
+    if(state === 'flashing'){
+      flashT -= dt;
+      if(flashT <= 0) finishClear();
+    } else if(state === 'playing'){
+      dropAcc += dt * 1000;
+      var interval = dropInterval();
+      while(dropAcc >= interval){ dropAcc -= interval; if(state === 'playing') stepDown(); else break; }
+    }
+    draw();
+  }
+
+  /* Controls — touch buttons (pointer events, no page scroll while playing) */
+  function bindBtn(id, fn){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener('pointerdown', function(e){ e.preventDefault(); fn(); });
+    el.addEventListener('touchstart', function(e){ e.preventDefault(); }, {passive:false});
+    el.addEventListener('click', function(e){ e.preventDefault(); });
+  }
+  bindBtn('stackLeft', function(){ move(-1); });
+  bindBtn('stackRight', function(){ move(1); });
+  bindBtn('stackRotate', function(){ rotate(); });
+  bindBtn('stackDown', function(){ softDrop(); });
+  bindBtn('stackDrop', function(){ hardDrop(); });
+  if(startBtn) startBtn.addEventListener('click', function(){ startGame(); });
+
+  /* Keyboard — never hijack typing in form fields */
+  document.addEventListener('keydown', function(e){
+    if(state !== 'playing') return;
+    var t = e.target;
+    if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if(e.key === 'ArrowLeft'){ e.preventDefault(); move(-1); }
+    else if(e.key === 'ArrowRight'){ e.preventDefault(); move(1); }
+    else if(e.key === 'ArrowDown'){ e.preventDefault(); softDrop(); }
+    else if(e.key === 'ArrowUp' || e.key === 'x' || e.key === 'X'){ e.preventDefault(); rotate(); }
+    else if(e.key === ' ' || e.code === 'Space'){ e.preventDefault(); hardDrop(); }
+  });
+
+  grid = emptyGrid();
+  next = randomPiece();
+  drawNext();
+  updateHUD();
+  showOverlay('idle');
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
