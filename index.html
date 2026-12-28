@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2974856295212522" crossorigin="anonymous"></script>
 <title>What's Being Built — whatsbeingbuiltapp.com</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,6 +54,11 @@ img{max-width:100%}
 .current-pill{margin-left:auto;flex-shrink:0;display:inline-flex;align-items:center;gap:7px;background:var(--surface-tint);border:1px solid var(--line);color:var(--ink2);border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:800}
 .current-pill i{width:7px;height:7px;border-radius:50%;background:#22A35C;display:block}
 @media(max-width:640px){.brand span{display:none}.current-pill{padding:7px 10px;font-size:12px}}
+/* Remove-ads upgrade pill — the element is created by JS only inside the Android app (window.WBBAds bridge present); it never exists on the plain web. */
+.wbb-upgrade-btn{flex-shrink:0;display:inline-flex;align-items:center;background:var(--orange);border:1px solid var(--orange-dark);color:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.wbb-upgrade-btn:hover{background:var(--orange-dark)}
+.wbb-upgrade-btn[disabled]{background:var(--surface-tint);border-color:var(--line);color:var(--green);cursor:default}
+@media(max-width:640px){.wbb-upgrade-btn{padding:7px 10px;font-size:12px}}
 
 /* Drawer menu — slides in from the left */
 .drawer-backdrop{position:fixed;inset:0;background:rgba(18,28,21,.44);z-index:70;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -2400,6 +2406,39 @@ loadServerProjects();
   updateHUD();
   showOverlay('idle');
   requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* Remove-ads upgrade — Android app only. The native shell exposes a
+   Play Billing bridge as window.WBBAds; on the plain web there is no
+   bridge and this block does nothing (no button is ever created). */
+(function(){
+  if (!window.WBBAds) return;
+  var bar = document.querySelector('.topbar-inner');
+  if (!bar) return;
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'wbb-upgrade-btn';
+  function render(owned){
+    btn.textContent = owned ? 'Ads removed' : 'Remove ads · $2.99';
+    btn.disabled = !!owned;
+  }
+  btn.addEventListener('click', function(){
+    try { window.WBBAds.buyRemoveAds(); } catch (e) {}
+  });
+  bar.appendChild(btn);
+  /* The native side calls this after every purchase-state change
+     (purchase, restore, launch-time ownership check). When it
+     reports owned, the native banner is hidden at the same moment —
+     no reload needed. */
+  window.__wbbPurchaseChanged = function(owned){ render(!!owned); };
+  try { render(!!window.WBBAds.isRemoveAdsPurchased()); } catch (e) { render(false); }
+  /* Restore path: re-check ownership whenever the app regains focus. */
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) {
+      try { window.WBBAds.restorePurchases(); } catch (e) {}
+    }
+  });
 })();
 </script>
 </body>
